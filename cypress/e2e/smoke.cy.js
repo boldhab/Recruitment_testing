@@ -1,18 +1,10 @@
+import LoginPage from "../pages/LoginPage.js";
+
 describe("OrangeHRM Smoke Test", () => {
-
   it("Verify login page is available", () => {
+    const loginPage = new LoginPage();
 
-    cy.visit("/web/index.php/auth/login");
-
-    cy.get('input[name="username"]')
-      .should("be.visible");
-
-    cy.get('input[name="password"]')
-      .should("be.visible");
-
-    cy.get('button[type="submit"]')
-      .should("be.visible");
-
+    loginPage.visit();
+    loginPage.verifyLoginPage();
   });
-
 });
