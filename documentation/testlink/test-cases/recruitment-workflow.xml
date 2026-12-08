@@ -1,0 +1,146 @@
+<testcases>
+    <testcase name="REC-01 - Shortlist Candidate">
+        <summary>Verify shortlist candidate. Planned automation: cypress/e2e/recruitment-workflow.cy.js. Status: not executed.</summary>
+        <preconditions>Authorized test instance; test-owned candidate in an eligible initial status exists. Use synthetic test-owned data and clean up only records created by this test.</preconditions>
+        <execution_type>2</execution_type>
+        <importance>3</importance>
+        <steps>
+            <step>
+                <step_number>1</step_number>
+                <actions>Open candidate and select Shortlist.</actions>
+                <expectedresults>Shortlist action is available.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+            <step>
+                <step_number>2</step_number>
+                <actions>Complete required details and confirm.</actions>
+                <expectedresults>Candidate status becomes Shortlisted and persists on reopening.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+        </steps>
+        <requirements>
+            <requirement>
+                <req_spec_title>Recruitment Workflow Requirements</req_spec_title>
+                <doc_id>REQ-REC-01</doc_id>
+            </requirement>
+        </requirements>
+    </testcase>
+    <testcase name="REC-02 - Schedule Interview">
+        <summary>Verify schedule interview. Planned automation: cypress/e2e/recruitment-workflow.cy.js. Status: not executed.</summary>
+        <preconditions>Authorized test instance; shortlisted test-owned candidate and valid interviewer exist. Use synthetic test-owned data and clean up only records created by this test.</preconditions>
+        <execution_type>2</execution_type>
+        <importance>3</importance>
+        <steps>
+            <step>
+                <step_number>1</step_number>
+                <actions>Open candidate and select Schedule Interview.</actions>
+                <expectedresults>Interview form appears.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+            <step>
+                <step_number>2</step_number>
+                <actions>Enter valid title, interviewer, date and other mandatory details; save.</actions>
+                <expectedresults>Interview is saved and candidate status reflects interview scheduling.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+        </steps>
+        <requirements>
+            <requirement>
+                <req_spec_title>Recruitment Workflow Requirements</req_spec_title>
+                <doc_id>REQ-REC-02</doc_id>
+            </requirement>
+        </requirements>
+    </testcase>
+    <testcase name="REC-03 - Reject Candidate">
+        <summary>Verify reject candidate. Planned automation: cypress/e2e/recruitment-workflow.cy.js. Status: not executed.</summary>
+        <preconditions>Authorized test instance; test-owned candidate in a rejectable status exists. Use synthetic test-owned data and clean up only records created by this test.</preconditions>
+        <execution_type>2</execution_type>
+        <importance>2</importance>
+        <steps>
+            <step>
+                <step_number>1</step_number>
+                <actions>Select Reject and complete required details; confirm.</actions>
+                <expectedresults>Candidate status becomes Rejected.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+            <step>
+                <step_number>2</step_number>
+                <actions>Reopen candidate.</actions>
+                <expectedresults>Rejected status persists.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+        </steps>
+        <requirements>
+            <requirement>
+                <req_spec_title>Recruitment Workflow Requirements</req_spec_title>
+                <doc_id>REQ-REC-02</doc_id>
+            </requirement>
+        </requirements>
+    </testcase>
+    <testcase name="REC-04 - Mark Interview as Passed">
+        <summary>Verify mark interview as passed. Planned automation: cypress/e2e/recruitment-workflow.cy.js. Status: not executed.</summary>
+        <preconditions>Authorized test instance; test-owned candidate has scheduled interview and pass action is supported. Use synthetic test-owned data and clean up only records created by this test.</preconditions>
+        <execution_type>2</execution_type>
+        <importance>2</importance>
+        <steps>
+            <step>
+                <step_number>1</step_number>
+                <actions>Select Mark Interview Passed and confirm required details.</actions>
+                <expectedresults>Candidate status reflects passed interview.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+        </steps>
+        <requirements>
+            <requirement>
+                <req_spec_title>Recruitment Workflow Requirements</req_spec_title>
+                <doc_id>REQ-REC-02</doc_id>
+            </requirement>
+        </requirements>
+    </testcase>
+    <testcase name="REC-05 - Mark Interview as Failed">
+        <summary>Verify mark interview as failed. Planned automation: cypress/e2e/recruitment-workflow.cy.js. Status: not executed.</summary>
+        <preconditions>Authorized test instance; separate test-owned candidate has scheduled interview and fail action is supported. Use synthetic test-owned data and clean up only records created by this test.</preconditions>
+        <execution_type>2</execution_type>
+        <importance>2</importance>
+        <steps>
+            <step>
+                <step_number>1</step_number>
+                <actions>Select Mark Interview Failed and confirm required details.</actions>
+                <expectedresults>Candidate status reflects failed interview.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+        </steps>
+        <requirements>
+            <requirement>
+                <req_spec_title>Recruitment Workflow Requirements</req_spec_title>
+                <doc_id>REQ-REC-02</doc_id>
+            </requirement>
+        </requirements>
+    </testcase>
+    <testcase name="REC-06 - Verify Supported Status Transition Rules">
+        <summary>Verify verify supported status transition rules. Planned automation: cypress/e2e/recruitment-workflow.cy.js. Status: not executed.</summary>
+        <preconditions>Authorized test instance; test-owned candidate and confirmed transition rules exist. Use synthetic test-owned data and clean up only records created by this test.</preconditions>
+        <execution_type>2</execution_type>
+        <importance>3</importance>
+        <steps>
+            <step>
+                <step_number>1</step_number>
+                <actions>Open a candidate in the initial application status and inspect available actions.</actions>
+                <expectedresults>Only actions permitted for this status are available.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+            <step>
+                <step_number>2</step_number>
+                <actions>Verify that a confirmed disallowed transition cannot be selected through the UI.</actions>
+                <expectedresults>Disallowed transition is unavailable or prevented; candidate status is unchanged.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+        </steps>
+        <requirements>
+            <requirement>
+                <req_spec_title>Recruitment Workflow Requirements</req_spec_title>
+                <doc_id>REQ-REC-02</doc_id>
+            </requirement>
+        </requirements>
+    </testcase>
+</testcases>

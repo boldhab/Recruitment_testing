@@ -1,0 +1,278 @@
+<testcases>
+    <testcase name="VAC-01 - Create Valid Vacancy">
+        <summary>Verify create valid vacancy. Planned automation: cypress/e2e/vacancies.cy.js. Status: not executed.</summary>
+        <preconditions>Authorized test instance; valid job title and hiring manager exist. Use synthetic test-owned data and clean up only records created by this test.</preconditions>
+        <execution_type>2</execution_type>
+        <importance>3</importance>
+        <steps>
+            <step>
+                <step_number>1</step_number>
+                <actions>Open Recruitment &gt; Vacancies &gt; Add.</actions>
+                <expectedresults>Vacancy form appears.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+            <step>
+                <step_number>2</step_number>
+                <actions>Enter unique valid vacancy details and save.</actions>
+                <expectedresults>Vacancy is created.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+            <step>
+                <step_number>3</step_number>
+                <actions>Search and reopen the vacancy.</actions>
+                <expectedresults>Saved data matches entered values.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+        </steps>
+        <requirements>
+            <requirement>
+                <req_spec_title>Vacancy Management Requirements</req_spec_title>
+                <doc_id>REQ-VAC-01</doc_id>
+            </requirement>
+        </requirements>
+    </testcase>
+    <testcase name="VAC-02 - Create Vacancy with Required Fields Only">
+        <summary>Verify create vacancy with required fields only. Planned automation: cypress/e2e/vacancies.cy.js. Status: not executed.</summary>
+        <preconditions>Authorized test instance; valid job title and hiring manager exist. Use synthetic test-owned data and clean up only records created by this test.</preconditions>
+        <execution_type>2</execution_type>
+        <importance>2</importance>
+        <steps>
+            <step>
+                <step_number>1</step_number>
+                <actions>Fill mandatory vacancy fields only and save.</actions>
+                <expectedresults>Vacancy is created with supported defaults for optional fields.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+        </steps>
+        <requirements>
+            <requirement>
+                <req_spec_title>Vacancy Management Requirements</req_spec_title>
+                <doc_id>REQ-VAC-01</doc_id>
+            </requirement>
+        </requirements>
+    </testcase>
+    <testcase name="VAC-03 - Missing Vacancy Name">
+        <summary>Verify missing vacancy name. Planned automation: cypress/e2e/vacancies.cy.js. Status: not executed.</summary>
+        <preconditions>Authorized test instance; Add Vacancy form open. Use synthetic test-owned data and clean up only records created by this test.</preconditions>
+        <execution_type>2</execution_type>
+        <importance>2</importance>
+        <steps>
+            <step>
+                <step_number>1</step_number>
+                <actions>Fill other mandatory fields, leave vacancy name empty and submit.</actions>
+                <expectedresults>Required validation appears and no vacancy is created.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+        </steps>
+        <requirements>
+            <requirement>
+                <req_spec_title>Vacancy Management Requirements</req_spec_title>
+                <doc_id>REQ-VAC-02</doc_id>
+            </requirement>
+        </requirements>
+    </testcase>
+    <testcase name="VAC-04 - Missing Job Title">
+        <summary>Verify missing job title. Planned automation: cypress/e2e/vacancies.cy.js. Status: not executed.</summary>
+        <preconditions>Authorized test instance; Add Vacancy form open. Use synthetic test-owned data and clean up only records created by this test.</preconditions>
+        <execution_type>2</execution_type>
+        <importance>2</importance>
+        <steps>
+            <step>
+                <step_number>1</step_number>
+                <actions>Fill other mandatory fields, leave job title unselected and submit.</actions>
+                <expectedresults>Required validation appears and no vacancy is created.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+        </steps>
+        <requirements>
+            <requirement>
+                <req_spec_title>Vacancy Management Requirements</req_spec_title>
+                <doc_id>REQ-VAC-02</doc_id>
+            </requirement>
+        </requirements>
+    </testcase>
+    <testcase name="VAC-05 - Missing Hiring Manager">
+        <summary>Verify missing hiring manager. Planned automation: cypress/e2e/vacancies.cy.js. Status: not executed.</summary>
+        <preconditions>Authorized test instance; Add Vacancy form open. Use synthetic test-owned data and clean up only records created by this test.</preconditions>
+        <execution_type>2</execution_type>
+        <importance>2</importance>
+        <steps>
+            <step>
+                <step_number>1</step_number>
+                <actions>Fill other mandatory fields, leave hiring manager empty and submit.</actions>
+                <expectedresults>Required validation appears and no vacancy is created.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+        </steps>
+        <requirements>
+            <requirement>
+                <req_spec_title>Vacancy Management Requirements</req_spec_title>
+                <doc_id>REQ-VAC-02</doc_id>
+            </requirement>
+        </requirements>
+    </testcase>
+    <testcase name="VAC-06 - Invalid Position Count">
+        <summary>Verify invalid position count. Planned automation: cypress/e2e/vacancies.cy.js. Status: not executed.</summary>
+        <preconditions>Authorized test instance; Add Vacancy form open. Use synthetic test-owned data and clean up only records created by this test.</preconditions>
+        <execution_type>2</execution_type>
+        <importance>2</importance>
+        <steps>
+            <step>
+                <step_number>1</step_number>
+                <actions>Fill valid mandatory fields and enter a nonnumeric position count; submit.</actions>
+                <expectedresults>Invalid count is prevented or rejected; no invalid value is saved.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+        </steps>
+        <requirements>
+            <requirement>
+                <req_spec_title>Vacancy Management Requirements</req_spec_title>
+                <doc_id>REQ-VAC-02</doc_id>
+            </requirement>
+        </requirements>
+    </testcase>
+    <testcase name="VAC-07 - Search Vacancy">
+        <summary>Verify search vacancy. Planned automation: cypress/e2e/vacancies.cy.js. Status: not executed.</summary>
+        <preconditions>Known vacancy exists.</preconditions>
+        <execution_type>2</execution_type>
+        <importance>2</importance>
+        <steps>
+            <step>
+                <step_number>1</step_number>
+                <actions>Select the known vacancy using supported search criteria and click Search.</actions>
+                <expectedresults>Matching vacancy is displayed.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+        </steps>
+        <requirements>
+            <requirement>
+                <req_spec_title>Vacancy Management Requirements</req_spec_title>
+                <doc_id>REQ-VAC-03</doc_id>
+            </requirement>
+        </requirements>
+    </testcase>
+    <testcase name="VAC-08 - Edit Vacancy">
+        <summary>Verify edit vacancy. Planned automation: cypress/e2e/vacancies.cy.js. Status: not executed.</summary>
+        <preconditions>Authorized test instance; test-owned vacancy exists. Use synthetic test-owned data and clean up only records created by this test.</preconditions>
+        <execution_type>2</execution_type>
+        <importance>2</importance>
+        <steps>
+            <step>
+                <step_number>1</step_number>
+                <actions>Open the vacancy and update its description; save.</actions>
+                <expectedresults>Update succeeds and new description is displayed.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+        </steps>
+        <requirements>
+            <requirement>
+                <req_spec_title>Vacancy Management Requirements</req_spec_title>
+                <doc_id>REQ-VAC-04</doc_id>
+            </requirement>
+        </requirements>
+    </testcase>
+    <testcase name="VAC-09 - Vacancy Data Persistence">
+        <summary>Verify vacancy data persistence. Planned automation: cypress/e2e/vacancies.cy.js. Status: not executed.</summary>
+        <preconditions>Authorized test instance; test-owned vacancy exists. Use synthetic test-owned data and clean up only records created by this test.</preconditions>
+        <execution_type>2</execution_type>
+        <importance>3</importance>
+        <steps>
+            <step>
+                <step_number>1</step_number>
+                <actions>Update the vacancy description and save.</actions>
+                <expectedresults>Save succeeds.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+            <step>
+                <step_number>2</step_number>
+                <actions>Navigate away and reopen the vacancy.</actions>
+                <expectedresults>Updated description persists.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+        </steps>
+        <requirements>
+            <requirement>
+                <req_spec_title>Vacancy Management Requirements</req_spec_title>
+                <doc_id>REQ-VAC-04</doc_id>
+            </requirement>
+        </requirements>
+    </testcase>
+    <testcase name="VAC-10 - Activate Vacancy">
+        <summary>Verify activate vacancy. Planned automation: cypress/e2e/vacancies.cy.js. Status: not executed.</summary>
+        <preconditions>Authorized test instance; inactive test-owned vacancy exists. Use synthetic test-owned data and clean up only records created by this test.</preconditions>
+        <execution_type>2</execution_type>
+        <importance>2</importance>
+        <steps>
+            <step>
+                <step_number>1</step_number>
+                <actions>Open the vacancy, enable its active setting and save.</actions>
+                <expectedresults>Vacancy is active.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+            <step>
+                <step_number>2</step_number>
+                <actions>Reopen the vacancy.</actions>
+                <expectedresults>Active setting persists.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+        </steps>
+        <requirements>
+            <requirement>
+                <req_spec_title>Vacancy Management Requirements</req_spec_title>
+                <doc_id>REQ-VAC-05</doc_id>
+            </requirement>
+        </requirements>
+    </testcase>
+    <testcase name="VAC-11 - Deactivate Vacancy">
+        <summary>Verify deactivate vacancy. Planned automation: cypress/e2e/vacancies.cy.js. Status: not executed.</summary>
+        <preconditions>Authorized test instance; active test-owned vacancy exists. Use synthetic test-owned data and clean up only records created by this test.</preconditions>
+        <execution_type>2</execution_type>
+        <importance>2</importance>
+        <steps>
+            <step>
+                <step_number>1</step_number>
+                <actions>Open the vacancy, disable its active setting and save.</actions>
+                <expectedresults>Vacancy becomes inactive.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+            <step>
+                <step_number>2</step_number>
+                <actions>Reopen the vacancy.</actions>
+                <expectedresults>Inactive setting persists.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+        </steps>
+        <requirements>
+            <requirement>
+                <req_spec_title>Vacancy Management Requirements</req_spec_title>
+                <doc_id>REQ-VAC-05</doc_id>
+            </requirement>
+        </requirements>
+    </testcase>
+    <testcase name="VAC-12 - Delete Test-Owned Vacancy">
+        <summary>Verify delete test-owned vacancy. Planned automation: cypress/e2e/vacancies.cy.js. Status: not executed.</summary>
+        <preconditions>Authorized test instance; disposable vacancy with no dependent records exists; deletion is supported. Use synthetic test-owned data and clean up only records created by this test.</preconditions>
+        <execution_type>2</execution_type>
+        <importance>3</importance>
+        <steps>
+            <step>
+                <step_number>1</step_number>
+                <actions>Locate the exact test-owned vacancy and select Delete.</actions>
+                <expectedresults>Confirmation appears.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+            <step>
+                <step_number>2</step_number>
+                <actions>Confirm deletion and search for the vacancy.</actions>
+                <expectedresults>Deletion succeeds and the record is absent.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+        </steps>
+        <requirements>
+            <requirement>
+                <req_spec_title>Vacancy Management Requirements</req_spec_title>
+                <doc_id>REQ-VAC-06</doc_id>
+            </requirement>
+        </requirements>
+    </testcase>
+</testcases>

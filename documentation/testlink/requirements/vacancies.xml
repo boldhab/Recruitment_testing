@@ -1,0 +1,58 @@
+
+<requirements>
+
+    <requirement>
+        <docid>REQ-VAC-01</docid>
+        <title>Vacancy Creation</title>
+        <description><![CDATA[
+            The system shall allow authorized users to create
+            vacancies using valid recruitment information.
+        ]]></description>
+    </requirement>
+
+    <requirement>
+        <docid>REQ-VAC-02</docid>
+        <title>Vacancy Input Validation</title>
+        <description><![CDATA[
+            The system shall validate mandatory vacancy fields
+            and reject invalid position counts.
+        ]]></description>
+    </requirement>
+
+    <requirement>
+        <docid>REQ-VAC-03</docid>
+        <title>Vacancy Search</title>
+        <description><![CDATA[
+            The system shall allow users to search vacancies
+            using supported search criteria.
+        ]]></description>
+    </requirement>
+
+    <requirement>
+        <docid>REQ-VAC-04</docid>
+        <title>Vacancy Update and Persistence</title>
+        <description><![CDATA[
+            The system shall allow authorized users to update
+            vacancies and persist the saved changes.
+        ]]></description>
+    </requirement>
+
+    <requirement>
+        <docid>REQ-VAC-05</docid>
+        <title>Vacancy Status Management</title>
+        <description><![CDATA[
+            The system shall allow authorized users to
+            activate and deactivate vacancies.
+        ]]></description>
+    </requirement>
+
+    <requirement>
+        <docid>REQ-VAC-06</docid>
+        <title>Vacancy Deletion</title>
+        <description><![CDATA[
+            The system shall allow authorized users to delete
+            vacancies where supported by business rules.
+        ]]></description>
+    </requirement>
+
+</requirements>
