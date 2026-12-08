@@ -1,25 +1,26 @@
-// ***********************************************
-// This example commands.js shows you how to
-// create various custom commands and overwrite
-// existing commands.
-//
-// For more comprehensive examples of custom
-// commands please read more here:
-// https://on.cypress.io/custom-commands
-// ***********************************************
-//
-//
-// -- This is a parent command --
-// Cypress.Commands.add('login', (email, password) => { ... })
-//
-//
-// -- This is a child command --
-// Cypress.Commands.add('drag', { prevSubject: 'element'}, (subject, options) => { ... })
-//
-//
-// -- This is a dual command --
-// Cypress.Commands.add('dismiss', { prevSubject: 'optional'}, (subject, options) => { ... })
-//
-//
-// -- This will overwrite an existing command --
-// Cypress.Commands.overwrite('visit', (originalFn, url, options) => { ... })
+import LoginPage from "../pages/LoginPage.js";
+import { adminCredentialKeys, requireConfiguredText } from "../../utils/placeholders.js";
+
+Cypress.Commands.add("loginAsAdmin", () => {
+  return cy.env(adminCredentialKeys, { log: false }).then((settings) => {
+    const username = requireConfiguredText(settings, "ADMIN_USERNAME");
+    const password = requireConfiguredText(settings, "ADMIN_PASSWORD");
+    const login = new LoginPage();
+
+    login.visit();
+    login.login(username, password);
+    return login.verifyLoginSuccess();
+  });
+});
+
+Cypress.Commands.add("requireRecordChanges", ({ checkPage = false } = {}) => {
+  const activeBaseUrl = Cypress.config("baseUrl");
+
+  if (checkPage) {
+    return cy.location().then(({ origin, pathname }) =>
+      cy.task("requireRecordChanges", { activeBaseUrl, pageUrl: origin + pathname })
+    );
+  }
+
+  return cy.task("requireRecordChanges", { activeBaseUrl });
+});

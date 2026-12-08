@@ -1,0 +1,21 @@
+<requirements>
+    <requirement>
+        <docid>REQ-REC-01</docid>
+        <title>Candidate Shortlisting</title>
+        <description><![CDATA[
+            The system shall allow authorized users to
+            shortlist eligible candidates and correctly
+            update their recruitment status.
+        ]]></description>
+    </requirement>
+
+    <requirement>
+        <docid>REQ-REC-02</docid>
+        <title>Interview and Status Transitions</title>
+        <description><![CDATA[
+            The system shall support interview scheduling,
+            candidate rejection, interview outcomes and
+            valid recruitment status transitions.
+        ]]></description>
+    </requirement>
+</requirements>

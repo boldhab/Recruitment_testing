@@ -2,6 +2,8 @@ node_modules/
 .env
 .env.*
 !.env.example
+cypress.env.json
+reports/runs/
 cypress/screenshots/
 cypress/videos/
 coverage/

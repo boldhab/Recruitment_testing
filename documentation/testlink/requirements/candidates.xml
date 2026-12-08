@@ -1,0 +1,66 @@
+<requirements>
+
+    <requirement>
+        <docid>REQ-CAN-01</docid>
+        <title>Candidate Registration</title>
+        <description><![CDATA[
+            The system shall allow authorized users to
+            register candidates using valid information.
+        ]]></description>
+    </requirement>
+
+    <requirement>
+        <docid>REQ-CAN-02</docid>
+        <title>Candidate Input Validation</title>
+        <description><![CDATA[
+            The system shall validate mandatory fields,
+            email formats and supported input limits.
+        ]]></description>
+    </requirement>
+
+    <requirement>
+        <docid>REQ-CAN-03</docid>
+        <title>Candidate Search</title>
+        <description><![CDATA[
+            The system shall support searching candidates
+            by name and vacancy.
+        ]]></description>
+    </requirement>
+
+    <requirement>
+        <docid>REQ-CAN-04</docid>
+        <title>Candidate Status Filtering</title>
+        <description><![CDATA[
+            The system shall allow users to filter
+            candidates by recruitment status.
+        ]]></description>
+    </requirement>
+
+    <requirement>
+        <docid>REQ-CAN-05</docid>
+        <title>Candidate Details</title>
+        <description><![CDATA[
+            The system shall display accurate saved
+            candidate information.
+        ]]></description>
+    </requirement>
+
+    <requirement>
+        <docid>REQ-CAN-06</docid>
+        <title>Candidate Update and Persistence</title>
+        <description><![CDATA[
+            The system shall allow authorized users to
+            update candidate records and persist changes.
+        ]]></description>
+    </requirement>
+
+    <requirement>
+        <docid>REQ-CAN-07</docid>
+        <title>Application Document Upload</title>
+        <description><![CDATA[
+            The system shall support permitted application
+            document uploads and reject unsupported files.
+        ]]></description>
+    </requirement>
+
+</requirements>

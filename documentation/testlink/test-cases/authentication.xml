@@ -1,0 +1,134 @@
+<testcases>
+    <testcase name="AUTH-01 - Valid Login">
+        <summary>Verify valid login. Planned automation: cypress/e2e/authentication.cy.js. Status: not executed.</summary>
+        <preconditions>A valid account exists.</preconditions>
+        <execution_type>2</execution_type>
+        <importance>3</importance>
+        <steps>
+            <step>
+                <step_number>1</step_number>
+                <actions>Open the login page.</actions>
+                <expectedresults>Login form is visible.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+            <step>
+                <step_number>2</step_number>
+                <actions>Enter valid credentials and submit.</actions>
+                <expectedresults>Dashboard is displayed and an authenticated session exists.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+        </steps>
+        <requirements>
+            <requirement>
+                <req_spec_title>Authentication Requirements</req_spec_title>
+                <doc_id>REQ-AUTH-01</doc_id>
+            </requirement>
+        </requirements>
+    </testcase>
+    <testcase name="AUTH-02 - Invalid Username">
+        <summary>Verify invalid username. Planned automation: cypress/e2e/authentication.cy.js. Status: not executed.</summary>
+        <preconditions>Login page is available.</preconditions>
+        <execution_type>2</execution_type>
+        <importance>3</importance>
+        <steps>
+            <step>
+                <step_number>1</step_number>
+                <actions>Enter an invalid username and valid password; submit.</actions>
+                <expectedresults>Invalid credentials message appears; access is denied.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+        </steps>
+        <requirements>
+            <requirement>
+                <req_spec_title>Authentication Requirements</req_spec_title>
+                <doc_id>REQ-AUTH-02</doc_id>
+            </requirement>
+        </requirements>
+    </testcase>
+    <testcase name="AUTH-03 - Invalid Password">
+        <summary>Verify invalid password. Planned automation: cypress/e2e/authentication.cy.js. Status: not executed.</summary>
+        <preconditions>A valid account exists.</preconditions>
+        <execution_type>2</execution_type>
+        <importance>3</importance>
+        <steps>
+            <step>
+                <step_number>1</step_number>
+                <actions>Enter a valid username and incorrect password; submit.</actions>
+                <expectedresults>Invalid credentials message appears; access is denied.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+        </steps>
+        <requirements>
+            <requirement>
+                <req_spec_title>Authentication Requirements</req_spec_title>
+                <doc_id>REQ-AUTH-02</doc_id>
+            </requirement>
+        </requirements>
+    </testcase>
+    <testcase name="AUTH-04 - Empty Credentials">
+        <summary>Verify empty credentials. Planned automation: cypress/e2e/authentication.cy.js. Status: not executed.</summary>
+        <preconditions>Login page is available.</preconditions>
+        <execution_type>2</execution_type>
+        <importance>2</importance>
+        <steps>
+            <step>
+                <step_number>1</step_number>
+                <actions>Leave both fields empty and submit.</actions>
+                <expectedresults>Required validation appears for both fields; login is prevented.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+        </steps>
+        <requirements>
+            <requirement>
+                <req_spec_title>Authentication Requirements</req_spec_title>
+                <doc_id>REQ-AUTH-03</doc_id>
+            </requirement>
+        </requirements>
+    </testcase>
+    <testcase name="AUTH-05 - Unauthorized Access">
+        <summary>Verify unauthorized access. Planned automation: cypress/e2e/authentication.cy.js. Status: not executed.</summary>
+        <preconditions>No authenticated session exists.</preconditions>
+        <execution_type>2</execution_type>
+        <importance>3</importance>
+        <steps>
+            <step>
+                <step_number>1</step_number>
+                <actions>Visit the protected recruitment page directly.</actions>
+                <expectedresults>Authentication is required and protected records are not displayed.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+        </steps>
+        <requirements>
+            <requirement>
+                <req_spec_title>Authentication Requirements</req_spec_title>
+                <doc_id>REQ-AUTH-04</doc_id>
+            </requirement>
+        </requirements>
+    </testcase>
+    <testcase name="AUTH-06 - Successful Logout">
+        <summary>Verify successful logout. Planned automation: cypress/e2e/authentication.cy.js. Status: not executed.</summary>
+        <preconditions>User is authenticated.</preconditions>
+        <execution_type>2</execution_type>
+        <importance>3</importance>
+        <steps>
+            <step>
+                <step_number>1</step_number>
+                <actions>Open the profile menu and select Logout.</actions>
+                <expectedresults>Login page appears.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+            <step>
+                <step_number>2</step_number>
+                <actions>Revisit the protected recruitment page.</actions>
+                <expectedresults>Authentication is required.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+        </steps>
+        <requirements>
+            <requirement>
+                <req_spec_title>Authentication Requirements</req_spec_title>
+                <doc_id>REQ-AUTH-05</doc_id>
+            </requirement>
+        </requirements>
+    </testcase>
+</testcases>

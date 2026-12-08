@@ -1,0 +1,382 @@
+<testcases>
+    <testcase name="CAN-01 - Add Candidate with Valid Information">
+        <summary>Verify add candidate with valid information. Planned automation: cypress/e2e/candidates.cy.js. Status: not executed.</summary>
+        <preconditions>Authorized test instance; valid vacancy exists. Use synthetic test-owned data and clean up only records created by this test.</preconditions>
+        <execution_type>2</execution_type>
+        <importance>3</importance>
+        <steps>
+            <step>
+                <step_number>1</step_number>
+                <actions>Open Recruitment &gt; Candidates &gt; Add.</actions>
+                <expectedresults>Candidate form appears.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+            <step>
+                <step_number>2</step_number>
+                <actions>Enter unique valid candidate details and select a vacancy; save.</actions>
+                <expectedresults>Candidate is saved successfully.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+            <step>
+                <step_number>3</step_number>
+                <actions>Search for and reopen the created candidate.</actions>
+                <expectedresults>Saved information matches the entered values.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+        </steps>
+        <requirements>
+            <requirement>
+                <req_spec_title>Candidate Management Requirements</req_spec_title>
+                <doc_id>REQ-CAN-01</doc_id>
+            </requirement>
+        </requirements>
+    </testcase>
+    <testcase name="CAN-02 - Add Candidate with Required Fields Only">
+        <summary>Verify add candidate with required fields only. Planned automation: cypress/e2e/candidates.cy.js. Status: not executed.</summary>
+        <preconditions>Authorized test instance. Use synthetic test-owned data and clean up only records created by this test.</preconditions>
+        <execution_type>2</execution_type>
+        <importance>2</importance>
+        <steps>
+            <step>
+                <step_number>1</step_number>
+                <actions>Open Add Candidate.</actions>
+                <expectedresults>Candidate form appears.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+            <step>
+                <step_number>2</step_number>
+                <actions>Fill only mandatory fields with unique valid values; save.</actions>
+                <expectedresults>Candidate is saved without requiring optional fields.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+            <step>
+                <step_number>3</step_number>
+                <actions>Reopen the record.</actions>
+                <expectedresults>Mandatory values persist.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+        </steps>
+        <requirements>
+            <requirement>
+                <req_spec_title>Candidate Management Requirements</req_spec_title>
+                <doc_id>REQ-CAN-01</doc_id>
+            </requirement>
+        </requirements>
+    </testcase>
+    <testcase name="CAN-03 - Missing First Name">
+        <summary>Verify missing first name. Planned automation: cypress/e2e/candidates.cy.js. Status: not executed.</summary>
+        <preconditions>Authorized test instance; Add Candidate form open. Use synthetic test-owned data and clean up only records created by this test.</preconditions>
+        <execution_type>2</execution_type>
+        <importance>2</importance>
+        <steps>
+            <step>
+                <step_number>1</step_number>
+                <actions>Fill other mandatory fields but leave first name empty; submit.</actions>
+                <expectedresults>First name validation appears and no candidate is saved.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+        </steps>
+        <requirements>
+            <requirement>
+                <req_spec_title>Candidate Management Requirements</req_spec_title>
+                <doc_id>REQ-CAN-02</doc_id>
+            </requirement>
+        </requirements>
+    </testcase>
+    <testcase name="CAN-04 - Missing Last Name">
+        <summary>Verify missing last name. Planned automation: cypress/e2e/candidates.cy.js. Status: not executed.</summary>
+        <preconditions>Authorized test instance; Add Candidate form open. Use synthetic test-owned data and clean up only records created by this test.</preconditions>
+        <execution_type>2</execution_type>
+        <importance>2</importance>
+        <steps>
+            <step>
+                <step_number>1</step_number>
+                <actions>Fill other mandatory fields but leave last name empty; submit.</actions>
+                <expectedresults>Last name validation appears and no candidate is saved.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+        </steps>
+        <requirements>
+            <requirement>
+                <req_spec_title>Candidate Management Requirements</req_spec_title>
+                <doc_id>REQ-CAN-02</doc_id>
+            </requirement>
+        </requirements>
+    </testcase>
+    <testcase name="CAN-05 - Missing Email">
+        <summary>Verify missing email. Planned automation: cypress/e2e/candidates.cy.js. Status: not executed.</summary>
+        <preconditions>Authorized test instance; Add Candidate form open. Use synthetic test-owned data and clean up only records created by this test.</preconditions>
+        <execution_type>2</execution_type>
+        <importance>2</importance>
+        <steps>
+            <step>
+                <step_number>1</step_number>
+                <actions>Fill other mandatory fields but leave email empty; submit.</actions>
+                <expectedresults>Email validation appears and no candidate is saved.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+        </steps>
+        <requirements>
+            <requirement>
+                <req_spec_title>Candidate Management Requirements</req_spec_title>
+                <doc_id>REQ-CAN-02</doc_id>
+            </requirement>
+        </requirements>
+    </testcase>
+    <testcase name="CAN-06 - Invalid Email">
+        <summary>Verify invalid email. Planned automation: cypress/e2e/candidates.cy.js. Status: not executed.</summary>
+        <preconditions>Authorized test instance; Add Candidate form open. Use synthetic test-owned data and clean up only records created by this test.</preconditions>
+        <execution_type>2</execution_type>
+        <importance>3</importance>
+        <steps>
+            <step>
+                <step_number>1</step_number>
+                <actions>Enter valid names and email invalid-email; submit.</actions>
+                <expectedresults>Email format validation appears and no candidate is saved.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+        </steps>
+        <requirements>
+            <requirement>
+                <req_spec_title>Candidate Management Requirements</req_spec_title>
+                <doc_id>REQ-CAN-02</doc_id>
+            </requirement>
+        </requirements>
+    </testcase>
+    <testcase name="CAN-07 - Search Candidate by Name">
+        <summary>Verify search candidate by name. Planned automation: cypress/e2e/candidates.cy.js. Status: not executed.</summary>
+        <preconditions>A known candidate exists.</preconditions>
+        <execution_type>2</execution_type>
+        <importance>2</importance>
+        <steps>
+            <step>
+                <step_number>1</step_number>
+                <actions>Open Candidates and select the known name using the supported search control.</actions>
+                <expectedresults>Name is selected.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+            <step>
+                <step_number>2</step_number>
+                <actions>Click Search.</actions>
+                <expectedresults>Matching candidate is displayed; results match the selected name.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+        </steps>
+        <requirements>
+            <requirement>
+                <req_spec_title>Candidate Management Requirements</req_spec_title>
+                <doc_id>REQ-CAN-03</doc_id>
+            </requirement>
+        </requirements>
+    </testcase>
+    <testcase name="CAN-08 - Search Candidate by Vacancy">
+        <summary>Verify search candidate by vacancy. Planned automation: cypress/e2e/candidates.cy.js. Status: not executed.</summary>
+        <preconditions>Known candidate is assigned to a known vacancy.</preconditions>
+        <execution_type>2</execution_type>
+        <importance>2</importance>
+        <steps>
+            <step>
+                <step_number>1</step_number>
+                <actions>Select the vacancy filter and click Search.</actions>
+                <expectedresults>Matching candidates appear and displayed vacancies match the selection.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+        </steps>
+        <requirements>
+            <requirement>
+                <req_spec_title>Candidate Management Requirements</req_spec_title>
+                <doc_id>REQ-CAN-03</doc_id>
+            </requirement>
+        </requirements>
+    </testcase>
+    <testcase name="CAN-09 - Filter Candidates by Status">
+        <summary>Verify filter candidates by status. Planned automation: cypress/e2e/candidates.cy.js. Status: not executed.</summary>
+        <preconditions>Known candidate has a supported status.</preconditions>
+        <execution_type>2</execution_type>
+        <importance>2</importance>
+        <steps>
+            <step>
+                <step_number>1</step_number>
+                <actions>Select that status and click Search.</actions>
+                <expectedresults>Returned candidates have the selected status; known matching candidate appears.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+        </steps>
+        <requirements>
+            <requirement>
+                <req_spec_title>Candidate Management Requirements</req_spec_title>
+                <doc_id>REQ-CAN-04</doc_id>
+            </requirement>
+        </requirements>
+    </testcase>
+    <testcase name="CAN-10 - Search Nonexistent Candidate">
+        <summary>Verify search nonexistent candidate. Planned automation: cypress/e2e/candidates.cy.js. Status: not executed.</summary>
+        <preconditions>Unique nonexistent candidate name is available.</preconditions>
+        <execution_type>2</execution_type>
+        <importance>2</importance>
+        <steps>
+            <step>
+                <step_number>1</step_number>
+                <actions>Enter the nonexistent name in the search control.</actions>
+                <expectedresults>No matching suggestion is shown, or the name is accepted as a search input.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+            <step>
+                <step_number>2</step_number>
+                <actions>If free-text search is supported, submit the search.</actions>
+                <expectedresults>No matching records are returned; otherwise the unsupported free-text selection is prevented.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+        </steps>
+        <requirements>
+            <requirement>
+                <req_spec_title>Candidate Management Requirements</req_spec_title>
+                <doc_id>REQ-CAN-03</doc_id>
+            </requirement>
+        </requirements>
+    </testcase>
+    <testcase name="CAN-11 - View Candidate Details">
+        <summary>Verify view candidate details. Planned automation: cypress/e2e/candidates.cy.js. Status: not executed.</summary>
+        <preconditions>Known candidate with recorded expected values exists.</preconditions>
+        <execution_type>2</execution_type>
+        <importance>2</importance>
+        <steps>
+            <step>
+                <step_number>1</step_number>
+                <actions>Locate the candidate and open its details.</actions>
+                <expectedresults>Displayed name, email and applicable vacancy match the known record.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+        </steps>
+        <requirements>
+            <requirement>
+                <req_spec_title>Candidate Management Requirements</req_spec_title>
+                <doc_id>REQ-CAN-05</doc_id>
+            </requirement>
+        </requirements>
+    </testcase>
+    <testcase name="CAN-12 - Update Candidate Information">
+        <summary>Verify update candidate information. Planned automation: cypress/e2e/candidates.cy.js. Status: not executed.</summary>
+        <preconditions>Authorized test instance; test-owned candidate exists. Use synthetic test-owned data and clean up only records created by this test.</preconditions>
+        <execution_type>2</execution_type>
+        <importance>3</importance>
+        <steps>
+            <step>
+                <step_number>1</step_number>
+                <actions>Open the candidate and enable editing if required.</actions>
+                <expectedresults>Editable fields are available.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+            <step>
+                <step_number>2</step_number>
+                <actions>Change an editable field to a unique valid value; save.</actions>
+                <expectedresults>Update succeeds and new value is displayed.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+        </steps>
+        <requirements>
+            <requirement>
+                <req_spec_title>Candidate Management Requirements</req_spec_title>
+                <doc_id>REQ-CAN-06</doc_id>
+            </requirement>
+        </requirements>
+    </testcase>
+    <testcase name="CAN-13 - Candidate Data Persistence">
+        <summary>Verify candidate data persistence. Planned automation: cypress/e2e/candidates.cy.js. Status: not executed.</summary>
+        <preconditions>Authorized test instance; test-owned candidate exists. Use synthetic test-owned data and clean up only records created by this test.</preconditions>
+        <execution_type>2</execution_type>
+        <importance>3</importance>
+        <steps>
+            <step>
+                <step_number>1</step_number>
+                <actions>Update an editable field and save.</actions>
+                <expectedresults>Save succeeds.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+            <step>
+                <step_number>2</step_number>
+                <actions>Navigate away, search for the record and reopen it.</actions>
+                <expectedresults>Updated value persists after reopening.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+        </steps>
+        <requirements>
+            <requirement>
+                <req_spec_title>Candidate Management Requirements</req_spec_title>
+                <doc_id>REQ-CAN-06</doc_id>
+            </requirement>
+        </requirements>
+    </testcase>
+    <testcase name="CAN-14 - Upload Valid Application Document">
+        <summary>Verify upload valid application document. Planned automation: cypress/e2e/candidates.cy.js. Status: not executed.</summary>
+        <preconditions>Authorized test instance; test-owned candidate and permitted small sample document exist. Use synthetic test-owned data and clean up only records created by this test.</preconditions>
+        <execution_type>2</execution_type>
+        <importance>2</importance>
+        <steps>
+            <step>
+                <step_number>1</step_number>
+                <actions>Attach the permitted document and save.</actions>
+                <expectedresults>Upload/save succeeds.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+            <step>
+                <step_number>2</step_number>
+                <actions>Reopen the candidate.</actions>
+                <expectedresults>Attachment name is displayed and the document is available where supported.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+        </steps>
+        <requirements>
+            <requirement>
+                <req_spec_title>Candidate Management Requirements</req_spec_title>
+                <doc_id>REQ-CAN-07</doc_id>
+            </requirement>
+        </requirements>
+    </testcase>
+    <testcase name="CAN-15 - Upload Unsupported Document Type">
+        <summary>Verify upload unsupported document type. Planned automation: cypress/e2e/candidates.cy.js. Status: not executed.</summary>
+        <preconditions>Authorized test instance; prohibited file extension confirmed from target rules. Use synthetic test-owned data and clean up only records created by this test.</preconditions>
+        <execution_type>2</execution_type>
+        <importance>2</importance>
+        <steps>
+            <step>
+                <step_number>1</step_number>
+                <actions>Attempt to attach a harmless file of the prohibited type.</actions>
+                <expectedresults>File is rejected with appropriate validation and is not persisted.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+        </steps>
+        <requirements>
+            <requirement>
+                <req_spec_title>Candidate Management Requirements</req_spec_title>
+                <doc_id>REQ-CAN-07</doc_id>
+            </requirement>
+        </requirements>
+    </testcase>
+    <testcase name="CAN-16 - Candidate Field Length Boundary">
+        <summary>Verify candidate field length boundary. Planned automation: cypress/e2e/candidates.cy.js. Status: not executed.</summary>
+        <preconditions>Authorized test instance; first-name maximum length L confirmed from target requirements. Use synthetic test-owned data and clean up only records created by this test.</preconditions>
+        <execution_type>2</execution_type>
+        <importance>2</importance>
+        <steps>
+            <step>
+                <step_number>1</step_number>
+                <actions>Enter a valid name of length L with other valid mandatory data; save.</actions>
+                <expectedresults>Valid boundary value is accepted.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+            <step>
+                <step_number>2</step_number>
+                <actions>In a new form attempt a name of length L+1.</actions>
+                <expectedresults>Over-limit input is prevented or rejected according to the confirmed rule; no over-limit value is persisted.</expectedresults>
+                <execution_type>2</execution_type>
+            </step>
+        </steps>
+        <requirements>
+            <requirement>
+                <req_spec_title>Candidate Management Requirements</req_spec_title>
+                <doc_id>REQ-CAN-02</doc_id>
+            </requirement>
+        </requirements>
+    </testcase>
+</testcases>
