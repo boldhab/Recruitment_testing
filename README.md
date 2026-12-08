@@ -31,6 +31,8 @@ This project applies software testing and quality assurance techniques to the Or
 - Interactive mode: `npm run test:ui`
 - Smoke test: `npm run test:smoke`
 
+For the preferred local test instance, see [Local OrangeHRM with XAMPP](documentation/local-environment-setup.md).
+
 ## Testing Restrictions
 
 The public OrangeHRM demo is used only for familiarization and permitted low-impact testing. Performance testing, record modifications, password changes and multi-role workflows require a local or explicitly authorized instance.
