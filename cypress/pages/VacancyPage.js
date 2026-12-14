@@ -113,6 +113,82 @@ class VacancyPage {
       request.continue((response) => capture({ request, response }));
     }).as("vacancyCreation");
   }
+
+  saveEdit({ id, name }) {
+    const url = applicationUrl(`${apiPath}/${id}`).href;
+    cy.intercept("PUT", `${applicationUrl(apiPath).href}/*`, (request) => {
+      if (request.url !== url || request.body?.name !== name) {
+        request.reply({ statusCode: 400, body: { error: "Unexpected vacancy update identity" } });
+      }
+    }).as("vacancyUpdate");
+    this.expectEditRoute(id);
+    this.save();
+    return cy.wait("@vacancyUpdate").then(({ response }) => {
+      expect(response?.statusCode, "update response").to.be.within(200, 299);
+      expect(response.body.data.id, "updated vacancy ID").to.equal(id);
+    });
+  }
+
+  expectEditRoute(id) {
+    return cy.location("pathname").should("equal", applicationUrl(`${addPath}/${id}`).pathname);
+  }
+
+  search({ id, name, status }) {
+    cy.intercept({
+      method: "GET",
+      pathname: applicationUrl(apiPath).pathname,
+      query: { vacancyId: String(id) }
+    }).as("vacancySearch");
+    const label = status ? name : `${name} (Closed)`;
+    this.select(cy.get(".oxd-table-filter form"), "Vacancy", label);
+    cy.contains(".oxd-table-filter button", exactText("Search")).click();
+    return cy.wait("@vacancySearch").then(({ response }) => {
+      expect(response?.statusCode, "vacancy search response").to.equal(200);
+      expect(response.body.data.map((record) => record.id), "matching vacancy IDs").to.deep.equal([id]);
+    });
+  }
+
+  row(name) {
+    return cy.contains(".orangehrm-vacancy-list .oxd-table-cell", exactText(name)).closest(".oxd-table-row");
+  }
+
+  expectAbsentFromTable(name) {
+    return cy.contains(".orangehrm-vacancy-list .oxd-table-cell", exactText(name)).should("not.exist");
+  }
+
+  edit({ id, name }) {
+    this.row(name).find("button").filter(":has(.bi-pencil-fill)").click();
+    this.expectEditRoute(id);
+    return this.input("Vacancy Name").should("have.value", name);
+  }
+
+  remove({ id, name }) {
+    const url = applicationUrl(apiPath).href;
+    cy.intercept("DELETE", url, (request) => {
+      const ids = request.body?.ids;
+      if (!Array.isArray(ids) || ids.length !== 1 || ids[0] !== id) {
+        request.reply({ statusCode: 400, body: { error: "Unexpected vacancy deletion ID" } });
+      }
+    }).as("vacancyDeletion");
+    this.row(name).find("button").filter(":has(.bi-trash)").click();
+    const confirmationButton = () => cy.get('[role="dialog"]')
+      .contains(".orangehrm-modal-footer button", exactText("Yes, Delete"));
+    confirmationButton().should("be.visible");
+    cy.requireRecordChanges({ checkPage: true });
+    confirmationButton().click();
+    return cy.wait("@vacancyDeletion").then(({ response }) => {
+      expect(response?.statusCode, "vacancy deletion response").to.be.within(200, 299);
+      return response.body.data;
+    });
+  }
+
+  list(filters) {
+    return listRecruitmentRecords("vacancy", { model: "detailed", ...filters });
+  }
+
+  get(id) {
+    return getRecruitmentRecord("vacancy", id);
+  }
 }
 
 export default VacancyPage;
