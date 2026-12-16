@@ -119,3 +119,67 @@ The combined regression passed **41/41**. Headed Chrome 158 passed all 16 Candid
 The audit reconciled all 33 temporary vacancy IDs and the six regression candidate IDs `16–21` with verified deletions. The final read-only inventory matched the initial snapshot exactly. It contained job title `1` (QA Task04A Recruitment Specialist), employee `2` (QA Task04A Manager, employee ID `QAT04A01`), active unpublished vacancy `1` (QA Full Vacancy Task04A), and candidate `1` (QA Task04A Known), still linked to that vacancy. No temporary records remained. The regression's VAC-12 deleted vacancy `34` through the UI. [Initial inventory](../reports/runs/2026-12-09T08-08-16-688Z-0f1d13ff/vacancy-inventory.json) · [Final inventory](../reports/runs/2026-12-09T08-28-43-290Z-104ec444/vacancy-inventory.json) · [Cleanup reconciliation](../reports/runs/task05-combined-20261209/cleanup-reconciliation.json) · [Regression deletion evidence](../reports/runs/2026-12-09T08-24-19-439Z-8463f8f6/VAC-12.json)
 
 TestLink returned HTTP 200 before and after verification. The credential audit found no leaks in the 81 scanned report and log files. JavaScript syntax and Git whitespace checks passed. The case table is ready for the user's manual TestLink entry.
+
+## Recruitment Workflow functional test results
+
+**Execution date** December 15, 2026
+
+**Environment** OrangeHRM Starter 5.9.1 at `http://localhost/orangehrm`, Cypress 16.5.0, headless Electron 150 and headed Chrome 158.
+
+The [Recruitment Workflow spec](../cypress/e2e/recruitment-workflow.cy.js) registers 6 independent cases (`REC-01` through `REC-06`). Its startup hook loads the [workflow Excel fixture](../cypress/fixtures/recruitment-workflow.xlsx) through `readExcel`, validates all case IDs and expected outcomes via [recruitmentWorkflowData.js](../utils/recruitmentWorkflowData.js), resolves `${TEST_VACANCY}` and `${HIRING_MANAGER}` placeholders, generates unique bounded run-tagged identities, computes future `YYYY-MM-DD` interview dates dynamically from `dateOffsetDays`, and converts `hh:mm AM/PM` interview times to 24-hour API format. Each test creates its own temporary candidate linked to `QA Full Vacancy Task04A` (`id: 1`) so the persistent `QA Task04A Known` candidate (`id: 1`) remains untouched in `Application Initiated`.
+
+### Results for manual TestLink entry
+
+| Case | Requirement | Result | Expected behavior | Actual observation |
+| --- | --- | --- | --- | --- |
+| REC-01 | REQ-REC-01 | Passed | Shortlist eligible candidate and persist Shortlisted status | Located candidate via search, verified `Application Initiated`, clicked `Shortlist`, saved note, verified `Shortlisted` in Application Stage, Candidate History, Candidates list, and reopened profile (`id: 27` in focused run; `id: 39` in Chrome regression). |
+| REC-02 | REQ-REC-02 | Passed | Schedule interview with valid title, interviewer, future date/time and persist status | Located shortlisted candidate, opened `Schedule Interview`, entered title, `QA Task04A Manager`, future date (`2026-12-20`), `10:00 AM`, and notes; saved via `POST .../shedule-interview`, verified `Interview Scheduled`, interview details in UI history and API, and persistence after reopening (`interviewId: 4` in focused run; `id: 40` in Chrome regression). |
+| REC-03 | REQ-REC-02 | Passed | Reject candidate and persist Rejected status | Located candidate in `Application Initiated`, clicked `Reject`, saved note, verified `Rejected` status with zero remaining action buttons and persisted status on reopening (`id: 29` in focused run; `id: 41` in Chrome regression). |
+| REC-04 | REQ-REC-02 | Passed | Mark scheduled interview as passed | Located candidate in `Interview Scheduled` with verified interview details, clicked `Mark Interview Passed`, saved note, verified `Interview Passed` persisted on reopening and allowed actions became `Reject`, `Schedule Interview`, `Offer Job` (`id: 30` in focused run; `id: 42` in Chrome regression). |
+| REC-05 | REQ-REC-02 | Passed | Mark scheduled interview as failed | Located separate candidate in `Interview Scheduled`, clicked `Mark Interview Failed`, saved note, verified `Interview Failed` persisted on reopening and allowed actions became `Reject` only (`id: 31` in focused run; `id: 43` in Chrome regression). |
+| REC-06 | REQ-REC-02 | Passed | Verify supported status transition rules and prevent disallowed transitions | Verified `Application Initiated` exposes only `Shortlist` and `Reject` while disallowed actions (`Schedule Interview`, `Mark Interview Passed`, `Mark Interview Failed`, `Offer Job`) are absent and status remains unchanged; also verified stage action matrices across `Shortlisted`, `Interview Scheduled`, `Interview Failed`, and terminal `Rejected` (`[]`). |
+
+The focused `recruitment-workflow.cy.js` run passed **6/6** in headless Electron 150 (`3m 07s`). [Focused workflow report](../reports/runs/2026-12-15T11-22-31-041Z-d906feb6/index.html) · [REC-01 evidence](../reports/runs/2026-12-15T11-22-31-041Z-d906feb6/REC-01.json) · [REC-02 evidence](../reports/runs/2026-12-15T11-22-31-041Z-d906feb6/REC-02.json) · [REC-03 evidence](../reports/runs/2026-12-15T11-22-31-041Z-d906feb6/REC-03.json) · [REC-04 evidence](../reports/runs/2026-12-15T11-22-31-041Z-d906feb6/REC-04.json) · [REC-05 evidence](../reports/runs/2026-12-15T11-22-31-041Z-d906feb6/REC-05.json) · [REC-06 evidence](../reports/runs/2026-12-15T11-22-31-041Z-d906feb6/REC-06.json)
+
+The regression passed **47/47** across two invocations with zero failures and zero skipped tests:
+- **34/34 passed** in headed Chrome 158 (`7m 44s`) with `ALLOW_RECORD_CHANGES=true`: `candidates.cy.js` (**16/16**), `vacancies.cy.js` (**12/12**), and `recruitment-workflow.cy.js` (**6/6**). [Chrome regression report](../reports/runs/2026-12-15T11-26-13-693Z-9b62804c/index.html)
+- **13/13 passed** in headless Electron 150 (`38s`) with `ALLOW_RECORD_CHANGES=false`: `excel-reader.cy.js` (**3/3**), `smoke.cy.js` (**1/1**), `local-navigation.cy.js` (**3/3**), and `authentication.cy.js` (**6/6**). [Read-only regression report](../reports/runs/2026-12-15T11-35-02-175Z-d3e9c5a6/index.html)
+- **17/17 passed** in offline Mocha verification (`recruitment-offline.cjs`), including the 3 new Task 06 checks.
+
+All temporary records were reconciled:
+- Focused workflow run: created and deleted candidate IDs `27–32` (`6/6` deleted).
+- Headed Chrome regression run: created and deleted 19 temporary records (`candidate:33–38` in Candidates, `vacancy:35–41` in Vacancies, `candidate:39–44` in Recruitment Workflow; `19/19` deleted, `0` unreconciled).
+- Final read-only inventory snapshot (`vacancy-safety.cy.js`) confirmed only the 4 persistent prerequisites remain (`jobTitle: 1`, `employee: 2`, `vacancyIds: [1]`, `candidateIds: [1]` with `QA Task04A Known` still in `Application Initiated`). [Final inventory](../reports/runs/2026-12-15T11-36-20-325Z-8a1ffcb2/vacancy-inventory.json)
+
+The [traceability workbook](traceability-matrix.xlsx) and [traceability matrix markdown](traceability-matrix.md) record all 40 cases as implemented and passed.
+
+## Task 07 full regression verification results
+
+**Execution date** December 15, 2026
+
+**Environment** OrangeHRM Starter 5.9.1 at `http://localhost/orangehrm`, Cypress 16.5.0, headless Electron 150, headed Chrome 158, and headless Chrome 158.
+
+### Full regression summary
+
+| Suite group | Browser and mode | Mutation setting | Executed | Passed | Failed | Skipped | Report |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Baseline (`excel-reader`, `smoke`, `local-navigation`) + Authentication (`AUTH-01`–`AUTH-06`) | Electron 150 (headless) | `ALLOW_RECORD_CHANGES=false` | 13 | 13 | 0 | 0 | [Read-only regression](../reports/runs/2026-12-15T12-03-01-237Z-dce15b9b/index.html) |
+| Functional regression (`candidates`, `vacancies`, `recruitment-workflow`) — initial headed run | Chrome 158 (headed) | `ALLOW_RECORD_CHANGES=true` | 34 | 33 | 1 (`VAC-12`) | 0 | [Headed regression failure evidence](../reports/runs/2026-12-15T12-05-10-973Z-6e2dc37a/index.html) |
+| Vacancy diagnostic rerun (`vacancies.cy.js`) | Chrome 158 (headed) | `ALLOW_RECORD_CHANGES=true` | 12 | 11 | 1 (`VAC-12`) | 0 | [Headed vacancy rerun](../reports/runs/2026-12-15T12-18-44-160Z-ce15ef39/index.html) |
+| Vacancy verification (`vacancies.cy.js`) | Chrome 158 (headless) | `ALLOW_RECORD_CHANGES=true` | 12 | 12 | 0 | 0 | [Headless Chrome vacancy pass](../reports/runs/2026-12-15T12-23-10-528Z-25b36d3b/index.html) |
+| Functional regression (`candidates`, `vacancies`, `recruitment-workflow`) — verified full pass | Chrome 158 (headless) | `ALLOW_RECORD_CHANGES=true` | 34 | 34 | 0 | 0 | [Headless Chrome functional regression](../reports/runs/2026-12-15T12-27-03-667Z-92e27f59/index.html) |
+| Offline contract & safety checks (`recruitment-offline.cjs`) | Node v24.18.0 + Mocha | N/A (offline) | 17 | 17 | 0 | 0 | N/A (CLI output) |
+
+Reconciling the verified read-only run (**13/13**: `7` baseline + `6` authentication) and the verified functional run (**34/34**: `16` candidate + `12` vacancy + `6` workflow) yields **47/47** unique tests passed (`40` unique functional case IDs `AUTH-01..06`, `CAN-01..16`, `VAC-01..12`, `REC-01..06` plus `7` baseline tests), with `0` duplicates, `0` failures, `0` pending tests, and `0` skipped tests.
+
+### Environment diagnostic on `VAC-12` in headed Chrome
+
+In the initial headed Chrome regression (`12:05Z`, `11m 50s`) and headed vacancy rerun (`12:18Z`, `3m 08s`), `VAC-12` timed out at [VacancyPage.js](../cypress/pages/VacancyPage.js#L176) waiting for `Yes, Delete` to satisfy `Element.checkVisibility()`. This matches the environment/compositor issue first observed in Task 05 (`fade-enter-from` leaving `.oxd-overlay` at `opacity: 0` when the browser tab's animation frames are throttled by an idle/occluded X11 display). Running `vacancies.cy.js` (`2m 17s`) and the full 34-case functional regression (`8m 43s`) in headless Chrome 158 completed without X11 display throttling and passed **12/12** and **34/34** respectively. No application defect or test assertion defect was found, and no expected results or safety checks were altered.
+
+### Cleanup, inventory, and credential audit
+
+- Every mutation run in Task 07 reconciled `100%` of its temporary records (`19/19` deleted in `2026-12-15T12-05-10-973Z-6e2dc37a`, `7/7` in `2026-12-15T12-18-44-160Z-ce15ef39`, `7/7` in `2026-12-15T12-23-10-528Z-25b36d3b`, and `19/19` in `2026-12-15T12-27-03-667Z-92e27f59`; `0` unreconciled records).
+- Read-only post-regression inventory runs confirmed all four persistent prerequisites remain intact and unmodified, with zero temporary candidates or vacancies remaining: [candidate inventory](../reports/runs/2026-12-15T12-37-48-011Z-1f3902f1/candidate-inventory.json) (`candidateIds: [1]`) and [vacancy inventory](../reports/runs/2026-12-15T12-38-27-658Z-f70cff81/vacancy-inventory.json) (`vacancyIds: [1]`, `candidateIds: [1]`).
+- Credential safety audit scanned all **54** report, JSON, evidence, and audit files across the seven Task 07 run directories and found **0** exposed administrator credentials.
+
+See [Defect Analysis Report](defect-analysis.md) and [Software Quality Evaluation Report](quality-evaluation.md) for the consolidated Task 08 defect classification, metrics analysis, and quality evaluation.

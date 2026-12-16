@@ -7,6 +7,9 @@ const { buildCandidateCase, findExact, isTemporaryName, prerequisites, temporary
   require("../../utils/recruitmentData");
 const { resolveEnvironment, requireRecordChanges } = require("../../utils/environment");
 const { buildVacancyCase, indexVacancyCases, vacancySetupValues } = require("../../utils/vacancyData");
+const {
+  buildWorkflowCase, futureIsoDate, indexWorkflowCases, toApiInterviewTime
+} = require("../../utils/recruitmentWorkflowData");
 
 const runId = "019abcdef0123456";
 const otherRunId = "ffffffffffffffff";
@@ -328,5 +331,78 @@ describe("Task 05 vacancy checks", () => {
     ), /successful local create/);
     await registry.recordVacancyCreation(interception, "", proof);
     assert.deepEqual(calls.map(({ values }) => values.id), [27]);
+  });
+});
+
+describe("Task 06 recruitment workflow checks", () => {
+  const workflowRows = readExcel("cypress/fixtures/recruitment-workflow.xlsx");
+  const known = {
+    jobTitle: { id: 1, title: prerequisites.jobTitle },
+    manager: { empNumber: 2, ...prerequisites.employee },
+    vacancy: prerequisites.vacancy
+  };
+
+  it("reconciles all 6 workflow cases across Excel, TestLink and traceability", () => {
+    const ids = [...indexWorkflowCases(workflowRows).keys()];
+    const cases = readExcel("documentation/test-cases.xlsx").filter((row) => row["Case ID"].startsWith("REC-"));
+    const matrix = XLSX.readFile("documentation/traceability-matrix.xlsx");
+    const traces = XLSX.utils.sheet_to_json(matrix.Sheets.Traceability)
+      .filter((row) => row["Case ID"].startsWith("REC-"));
+    const xml = fs.readFileSync("documentation/testlink/test-cases/recruitment-workflow.xml", "utf8");
+    const definitions = [...xml.matchAll(/<testcase name="(REC-\d+) - [^"]+">([\s\S]+?)<\/testcase>/g)];
+    assert.deepEqual(ids, ["REC-01", "REC-02", "REC-03", "REC-04", "REC-05", "REC-06"]);
+    assert.deepEqual(cases.map((row) => row["Case ID"]), ids);
+    assert.deepEqual(traces.map((row) => row["Case ID"]), ids);
+    assert.deepEqual(definitions.map(([, id]) => id), ids);
+    definitions.forEach(([, , definition], index) => {
+      const requirement = cases[index]["Requirement ID"];
+      assert.equal(traces[index]["Requirement ID"], requirement);
+      assert.ok(definition.includes(`<doc_id>${requirement}</doc_id>`));
+    });
+    assert.throws(() => indexWorkflowCases(workflowRows.slice(1)), /missing REC-01/);
+    assert.throws(() => indexWorkflowCases([...workflowRows, workflowRows[0]]), /duplicate/);
+    assert.throws(() => indexWorkflowCases([{ ...workflowRows[0], caseId: "REC-07" }]), /unexpected/);
+  });
+
+  it("builds bounded identities, future dates and 24-hour API interview times", () => {
+    const cases = indexWorkflowCases(workflowRows);
+    const reference = new Date(2026, 11, 15);
+    const rec02 = buildWorkflowCase(cases.get("REC-02"), known, runId, reference);
+    const rec05 = buildWorkflowCase(cases.get("REC-05"), known, runId, reference);
+    assert.equal(rec02.vacancy, prerequisites.vacancy.name);
+    assert.equal(rec02.interviewer, "QA Task04A Manager");
+    assert.equal(rec02.interviewDate, "2026-12-20");
+    assert.equal(rec02.apiInterviewTime, "10:00");
+    assert.equal(rec05.interviewDate, "2026-12-22");
+    assert.equal(rec05.apiInterviewTime, "14:30");
+    assert.equal(futureIsoDate(2, new Date(2026, 11, 30)), "2027-01-01");
+    assert.equal(toApiInterviewTime("12:15 PM"), "12:15");
+    assert.equal(toApiInterviewTime("12:05 AM"), "00:05");
+    assert.throws(() => toApiInterviewTime("14:30"), /Invalid interviewTime/);
+    for (const row of workflowRows) {
+      const built = buildWorkflowCase(row, known, runId, reference);
+      assert.ok(isTemporaryName(built.lastName));
+      assert.ok(built.lastName.length <= 30);
+      assert.ok(built.email.length <= 50);
+    }
+  });
+
+  it("restricts workflow setup helpers to test-owned candidate IDs", async () => {
+    const { TemporaryRecruitmentRecords, calls } = await mockCypress(({ method, body }) => {
+      if (method === "POST") return ok({ ...body, id: 55 });
+      return ok({ id: 55 });
+    });
+    const records = new TemporaryRecruitmentRecords();
+    assert.throws(() => records.shortlistCandidate(1, "deny"), /registered by this test/);
+    assert.throws(() => records.scheduleCandidateInterview(1, {}), /registered by this test/);
+    await records.create("candidate", {
+      firstName: "QA",
+      lastName: temporaryName("Workflow", runId),
+      email: `qa.wf+${runId}@example.com`
+    });
+    await records.shortlistCandidate(55, "Setup note");
+    await records.scheduleCandidateInterview(55, { interviewName: "Tech" });
+    assert.equal(calls.filter(({ method }) => method === "PUT")[0].url, `${api}recruitment/candidates/55/shortlist`);
+    assert.equal(calls.filter(({ method }) => method === "POST")[1].url, `${api}recruitment/candidates/55/shedule-interview`);
   });
 });

@@ -112,3 +112,22 @@ npm exec -- cypress run --browser electron --env ALLOW_RECORD_CHANGES=false --co
 ```
 
 The run directory contains the Mochawesome report, `recruitment-records.jsonl`, `recruitment-deletions.jsonl` and the case evidence where applicable. VAC-03 through VAC-06 capture the validation text, mutation request count and exact search matches before and after submitting. VAC-12 records the deletion and absence checks. The safety spec saves `vacancy-inventory.json` for comparison before and after execution.
+
+## Running the Task 06 recruitment workflow suite
+
+The [recruitment workflow fixture](../cypress/fixtures/recruitment-workflow.xlsx) defines six independent test rows (`REC-01` through `REC-06`) with case IDs, synthetic candidate identities, placeholder-driven vacancy (`${TEST_VACANCY}`) and interviewer (`${HIRING_MANAGER}`) references, initial/expected statuses, interview titles, positive `dateOffsetDays` values, `hh:mm AM/PM` interview times, notes and expected outcome codes. The [workflow data helper](../utils/recruitmentWorkflowData.js) validates the workbook, generates unique bounded run-tagged identities (`QA<runId>`), computes valid future `YYYY-MM-DD` interview dates dynamically from `dateOffsetDays`, and derives 24-hour API interview times (`HH:mm`).
+
+Every workflow test creates its own temporary candidate linked to `QA Full Vacancy Task04A` through `TemporaryRecruitmentRecords.create("candidate", ...)`, leaving the shared persistent candidate `QA Task04A Known` (ID `1`) untouched in `Application Initiated`. Precondition setup transitions for `REC-02`, `REC-04` and `REC-05` (`shortlistCandidate` and `scheduleCandidateInterview`) require the candidate ID to be registered in the test's `TemporaryRecruitmentRecords` instance and enforce `cy.requireRecordChanges({ checkPage: true })`. Teardown in `afterEach` records any failure evidence (`<CASE>-failure.json`) and deletes all temporary candidates created by that test regardless of their final workflow state, verifying HTTP 404 on follow-up read-back and logging deletions to `recruitment-deletions.jsonl`.
+
+```bash
+npx cypress run --spec "cypress/e2e/recruitment-workflow.cy.js"
+npx cypress run --browser chrome --headed --env ALLOW_RECORD_CHANGES=true --spec "cypress/e2e/candidates.cy.js,cypress/e2e/vacancies.cy.js,cypress/e2e/recruitment-workflow.cy.js"
+npx cypress run --browser electron --env ALLOW_RECORD_CHANGES=false --spec "cypress/e2e/excel-reader.cy.js,cypress/e2e/smoke.cy.js,cypress/e2e/local-navigation.cy.js,cypress/e2e/authentication.cy.js"
+npx cypress run --browser electron --env ALLOW_RECORD_CHANGES=false --config specPattern=cypress/setup/vacancy-safety.cy.js
+```
+
+Run the expanded 17 offline verification checks with Mocha:
+
+```bash
+node --experimental-vm-modules node_modules/mocha/bin/mocha.js cypress/setup/recruitment-offline.cjs
+```

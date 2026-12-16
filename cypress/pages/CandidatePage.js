@@ -1,7 +1,13 @@
 import { applicationUrl } from "../support/applicationUrl.js";
-import { getRecruitmentRecord, listRecruitmentRecords } from "../support/recruitmentRecords.js";
+import {
+  getCandidateAllowedActions,
+  getCandidateHistory,
+  getRecruitmentRecord,
+  listRecruitmentRecords
+} from "../support/recruitmentRecords.js";
 
 const addPath = "web/index.php/recruitment/addCandidate";
+const statusActionPath = "web/index.php/recruitment/changeCandidateVacancyStatus";
 const candidatesApi = "**/api/v2/recruitment/candidates";
 const errorSelector = ".oxd-input-field-error-message";
 const inputGroup = ".oxd-input-group";
@@ -174,6 +180,114 @@ class CandidatePage {
 
   get(id) {
     return getRecruitmentRecord("candidate", id);
+  }
+
+  stage() {
+    return cy.contains("h6", exactText("Application Stage")).closest(".orangehrm-card-container");
+  }
+
+  expectStageStatus(status) {
+    cy.get(".oxd-loading-spinner").should("not.exist");
+    return this.stage().find(".orangehrm-recruitment-status")
+      .should("be.visible")
+      .and(($status) => {
+        expect($status.text().replace(/\s+/g, " ").trim()).to.equal(`Status: ${status}`);
+      });
+  }
+
+  expectStageActions(expectedAllowed, expectedDisallowed = []) {
+    this.stage().find(".orangehrm-recruitment-status").should("be.visible");
+    cy.get(".oxd-loading-spinner").should("not.exist");
+
+    if (!expectedAllowed.length) {
+      return this.stage().find("button").should("have.length", 0);
+    }
+
+    this.stage().find("button").should("have.length", expectedAllowed.length);
+    for (const label of expectedAllowed) {
+      this.stage().contains("button", exactText(label)).should("be.visible");
+    }
+    for (const label of expectedDisallowed) {
+      this.stage().contains("button", exactText(label)).should("not.exist");
+    }
+    return this.stage();
+  }
+
+  openWorkflowAction(label) {
+    return this.stage().contains("button", exactText(label)).should("be.visible").click();
+  }
+
+  actionForm() {
+    return cy.get(".orangehrm-card-container form");
+  }
+
+  expectActionForm(heading, currentStatus) {
+    cy.location("pathname").should("equal", applicationUrl(statusActionPath).pathname);
+    cy.contains("h6", exactText(heading)).should("be.visible");
+    return this.field(this.actionForm(), "Current Status")
+      .find("input")
+      .should("have.value", currentStatus);
+  }
+
+  submitActionNote(id, { heading, currentStatus, note, actionPath }) {
+    this.expectActionForm(heading, currentStatus);
+    if (note) {
+      this.field(this.actionForm(), "Notes").find("textarea")
+        .clear()
+        .type(note, { parseSpecialCharSequences: false });
+    }
+    cy.intercept("PUT", `${candidatesApi}/${id}/${actionPath}`).as("workflowAction");
+    this.save(this.actionForm());
+    return cy.wait("@workflowAction").then(({ response }) => {
+      expect(response?.statusCode, `${heading} response`).to.equal(200);
+      return this.expectProfileRoute(id).then(() => response.body.data);
+    });
+  }
+
+  scheduleInterview(id, {
+    interviewTitle,
+    interviewer,
+    interviewDate,
+    interviewTime,
+    notes,
+    currentStatus = "Shortlisted"
+  }) {
+    this.expectActionForm("Schedule Interview", currentStatus);
+    this.field(this.actionForm(), "Interview Title").find("input")
+      .clear()
+      .type(interviewTitle, { parseSpecialCharSequences: false });
+    this.field(this.actionForm(), "Interviewer").find("input").type(interviewer);
+    cy.contains('[role="option"]', exactText(interviewer)).click();
+    if (notes) {
+      this.field(this.actionForm(), "Notes").find("textarea")
+        .clear()
+        .type(notes, { parseSpecialCharSequences: false });
+    }
+    this.field(this.actionForm(), "Date").find("input").clear().type(interviewDate);
+    // Dismiss the calendar popover so subsequent controls remain uncovered.
+    cy.contains("h6", exactText("Schedule Interview")).click();
+    if (interviewTime) {
+      this.field(this.actionForm(), "Time").find("input").clear().type(interviewTime);
+      cy.contains("h6", exactText("Schedule Interview")).click();
+    }
+    cy.intercept("POST", `${candidatesApi}/${id}/shedule-interview`).as("scheduleInterview");
+    this.save(this.actionForm());
+    return cy.wait("@scheduleInterview").then(({ response }) => {
+      expect(response?.statusCode, "Schedule Interview response").to.equal(200);
+      return this.expectProfileRoute(id).then(() => response.body);
+    });
+  }
+
+  expectHistoryEntry(pattern) {
+    return cy.contains(".oxd-table-card .oxd-table-row .oxd-table-cell", pattern).should("be.visible");
+  }
+
+  allowedActions(id) {
+    return getCandidateAllowedActions(id);
+  }
+
+  history(id) {
+    return getCandidateHistory(id);
   }
 }
 

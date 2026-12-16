@@ -17,7 +17,7 @@ export function requireLocalRecruitmentTarget() {
   }
 }
 
-function localApiUrl(route, id) {
+function localApiUrl(route, id, subPath = "") {
   requireLocalRecruitmentTarget();
   if (!route) {
     throw new Error("Unknown recruitment record type.");
@@ -29,11 +29,14 @@ function localApiUrl(route, id) {
     }
     url.pathname += `/${id}`;
   }
+  if (subPath) {
+    url.pathname += `/${subPath.replace(/^\/+/, "")}`;
+  }
   return url.href;
 }
 
-function request(kind, { method = "GET", id, qs, body, allowMissing = false } = {}) {
-  const url = localApiUrl(routes[kind], id);
+function request(kind, { method = "GET", id, subPath = "", qs, body, allowMissing = false } = {}) {
+  const url = localApiUrl(routes[kind], id, subPath);
   const send = () => cy.request({
     method, url, qs, body, log: false, followRedirect: false,
     retryOnNetworkFailure: method === "GET", failOnStatusCode: false
@@ -52,6 +55,14 @@ function request(kind, { method = "GET", id, qs, body, allowMissing = false } = 
 
 export function getRecruitmentRecord(kind, id) {
   return request(kind, { id, allowMissing: true }).then((body) => body?.data ?? null);
+}
+
+export function getCandidateAllowedActions(id) {
+  return request("candidate", { id, subPath: "actions/allowed" }).then((body) => body.data);
+}
+
+export function getCandidateHistory(id) {
+  return request("candidate", { id, subPath: "history" }).then((body) => body.data);
 }
 
 export function listRecruitmentRecords(kind, filters = {}) {
@@ -185,6 +196,34 @@ export class TemporaryRecruitmentRecords {
       if (!record) throw new Error(`Test-owned vacancy ID ${id} is already absent.`);
       return remove(record);
     }).then((data) => this.#confirmDeletion(entry, data));
+  }
+
+  #requireOwnedCandidate(id) {
+    const entry = this.#records.find((record) => record.kind === "candidate" && record.id === id);
+    if (!entry) {
+      throw new Error("Workflow setup requires a candidate ID registered by this test.");
+    }
+    return entry;
+  }
+
+  shortlistCandidate(id, note = "") {
+    this.#requireOwnedCandidate(id);
+    return request("candidate", {
+      method: "PUT",
+      id,
+      subPath: "shortlist",
+      body: { note }
+    }).then(({ data }) => data);
+  }
+
+  scheduleCandidateInterview(id, payload) {
+    this.#requireOwnedCandidate(id);
+    return request("candidate", {
+      method: "POST",
+      id,
+      subPath: "shedule-interview",
+      body: payload
+    }).then(({ data }) => data);
   }
 
   #checkDeletion({ kind, id, identity }) {
