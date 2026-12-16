@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OrangeHRM Recruitment QA Automation — Presentation</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --card: #f8fafc;
+      --ink: #0f172a;
+      --muted: #475569;
+      --accent: #0f766e;
+      --accent-soft: #ccfbf1;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    header.topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.65rem 1.5rem;
+      background: #020617;
+      color: #e2e8f0;
+      font-size: 0.9rem;
+      border-bottom: 1px solid #334155;
+    }
+    .topbar .title { font-weight: 600; letter-spacing: 0.01em; }
+    .topbar .controls { display: flex; align-items: center; gap: 0.6rem; }
+    button {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      border-radius: 6px;
+      padding: 0.35rem 0.85rem;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    button:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); }
+    button:disabled { opacity: 0.4; cursor: default; }
+    main.stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    .slide {
+      display: none;
+      width: min(1100px, 100%);
+      min-height: 610px;
+      background: var(--card);
+      border-radius: 14px;
+      padding: 2.5rem 3rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .slide.active { display: flex; }
+    .slide-kicker {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 0.35rem;
+    }
+    h1 { font-size: 2.35rem; margin: 0 0 0.75rem; line-height: 1.18; color: #0f172a; }
+    h2 { font-size: 1.75rem; margin: 0 0 1.1rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--border); color: #0f172a; }
+    h3 { font-size: 1.05rem; margin: 0 0 0.5rem; color: var(--accent); }
+    p, li { font-size: 1.02rem; line-height: 1.52; color: #1e293b; }
+    ul { margin: 0.3rem 0; padding-left: 1.3rem; }
+    li { margin-bottom: 0.45rem; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.9em;
+      background: #e2e8f0;
+      padding: 0.12rem 0.35rem;
+      border-radius: 4px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin: 1rem 0; }
+    .box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.15rem;
+    }
+    .stat-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 1rem;
+      text-align: center;
+    }
+    .stat-num { font-size: 2rem; font-weight: 800; color: var(--accent); }
+    .stat-label { font-size: 0.88rem; color: var(--muted); margin-top: 0.25rem; }
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .badge-warn { background: var(--warn-soft); color: var(--warn); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+      background: #ffffff;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.55rem 0.7rem;
+      text-align: left;
+    }
+    th { background: #f1f5f9; font-weight: 700; }
+    .hero-meta {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.85rem;
+      margin-top: 1.5rem;
+    }
+    .slide-footer {
+      margin-top: 1.5rem;
+      padding-top: 0.65rem;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .note {
+      background: #f0fdfa;
+      border-left: 4px solid var(--accent);
+      padding: 0.75rem 1rem;
+      border-radius: 0 8px 8px 0;
+      margin-top: 0.85rem;
+      font-size: 0.94rem;
+    }
+    @media (max-width: 820px) {
+      .grid-2, .grid-4, .hero-meta { grid-template-columns: 1fr; }
+      .slide { padding: 1.5rem; min-height: auto; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="title">OrangeHRM Starter 5.9.1 — Software Testing &amp; QA Presentation</div>
+    <div class="controls">
+      <button id="prevBtn" type="button">Previous</button>
+      <span id="counter">1 / 12</span>
+      <button id="nextBtn" type="button">Next</button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <!-- Slide 1: Title -->
+    <section class="slide active" data-title="Title">
+      <div>
+        <div class="slide-kicker">Software Testing &amp; Quality Assurance</div>
+        <h1>OrangeHRM Recruitment QA Automation Project</h1>
+        <p style="font-size:1.15rem;color:#334155;max-width:780px;">
+          Evidence-based functional test automation, Excel-driven test data management, requirement traceability, defect analysis, and quality evaluation for OrangeHRM Starter 5.9.1.
+        </p>
+        <div class="hero-meta">
+          <div class="box"><h3>Application</h3><p>OrangeHRM Starter 5.9.1<br><code>http://localhost/orangehrm</code></p></div>
+          <div class="box"><h3>Automation Stack</h3><p>Cypress 16.5.0 · JavaScript<br>POM · Excel · Mochawesome</p></div>
+          <div class="box"><h3>Test Management</h3><p>TestLink (Manual Student Setup)<br>20 Requirements · 40 Functional Cases</p></div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Repository: testing-project (feature/recruitment-framework)</span><span>December 15, 2026</span></div>
+    </section>
+
+    <!-- Slide 2: Project Introduction -->
+    <section class="slide" data-title="Project Introduction">
+      <div>
+        <div class="slide-kicker">Slide 2 · Project Introduction</div>
+        <h2>Project Context &amp; Motivation</h2>
+        <div class="grid-2">
+          <div class="box">
+            <h3>Academic Context</h3>
+            <ul>
+              <li>Applies the full Software Testing Life Cycle (STLC) to an enterprise HR recruitment workflow.</li>
+              <li>Combines manual test management in TestLink with automated regression testing in Cypress.</li>
+              <li>Produces auditable execution artifacts, cleanup logs, and formal QA reports.</li>
+            </ul>
+          </div>
+          <div class="box">
+            <h3>Why Dedicated Automation?</h3>
+            <ul>
+              <li>Recruitment spans multi-step CRUD, file validation, search filters, and state transitions.</li>
+              <li>Public demo sites prohibit mutations and suffer from shared-user interference.</li>
+              <li>Automated, isolated tests verify persistence and business rules reproducibly.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>OrangeHRM QA Automation</span><span>2 / 12</span></div>
+    </section>
+
+    <!-- Slide 3: Objectives & Scope -->
+    <section class="slide" data-title="Objectives and Scope">
+      <div>
+        <div class="slide-kicker">Slide 3 · Objectives &amp; Scope</div>
+        <h2>Objectives and Defined Testing Scope</h2>
+        <div class="grid-2">
+          <div class="box">
+            <h3>In Scope (Implemented &amp; Verified)</h3>
+            <ul>
+              <li><strong>Authentication (6):</strong> Login, invalid credentials, empty validation, <code>HTTP 302</code> guard, logout.</li>
+              <li><strong>Candidate Management (16):</strong> Create, validation, search/filter, edit, PDF/SVG upload, 30/31 boundary.</li>
+              <li><strong>Vacancy Management (12):</strong> Create/defaults, validation, search, edit, activate/deactivate, UI delete.</li>
+              <li><strong>Recruitment Workflow (6):</strong> Shortlist, schedule interview, reject, pass/fail, transition matrix.</li>
+              <li><strong>Supporting Checks:</strong> <code>7</code> baseline E2E tests + <code>17</code> offline checks.</li>
+            </ul>
+          </div>
+          <div class="box">
+            <h3>Out of Scope / Boundaries</h3>
+            <ul>
+              <li>Post-interview <code>Offer Job</code>, <code>Offer Declined</code>, and <code>Hired</code> execution steps.</li>
+              <li>Non-administrator RBAC roles (Hiring Manager / ESS).</li>
+              <li>Non-Chromium browsers (Firefox / WebKit).</li>
+              <li>BDD feature specs (<code>features/</code>) and k6 load testing (<code>performance/</code>) remain unimplemented.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>OrangeHRM QA Automation</span><span>3 / 12</span></div>
+    </section>
+
+    <!-- Slide 4: OrangeHRM Application -->
+    <section class="slide" data-title="OrangeHRM Application">
+      <div>
+        <div class="slide-kicker">Slide 4 · Application Under Test</div>
+        <h2>OrangeHRM Starter 5.9.1 Deployment</h2>
+        <div class="grid-2">
+          <div class="box">
+            <h3>Local Stack &amp; Isolation</h3>
+            <ul>
+              <li>Hosted on XAMPP (Apache 2.4.58, PHP 8.0.30, MariaDB 10.4.32).</li>
+              <li>Dedicated isolated local MariaDB database restricted to loopback (<code>127.0.0.0/8</code>, <code>::1</code>).</li>
+              <li>Vue 3 <code>oxd</code> UI backed by REST API v2 endpoints under <code>/web/index.php/api/v2/</code>.</li>
+            </ul>
+          </div>
+          <div class="box">
+            <h3>Persistent QA Prerequisites</h3>
+            <ul>
+              <li><strong>Job Title ID 1:</strong> <code>QA Task04A Recruitment Specialist</code></li>
+              <li><strong>Manager #2:</strong> <code>QA Task04A Manager</code> (<code>QAT04A01</code>)</li>
+              <li><strong>Vacancy ID 1:</strong> <code>QA Full Vacancy Task04A</code> (active, unpublished)</li>
+              <li><strong>Candidate ID 1:</strong> <code>QA Task04A Known</code> (<code>Application Initiated</code>, preserved untouched)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>OrangeHRM QA Automation</span><span>4 / 12</span></div>
+    </section>
+
+    <!-- Slide 5: Testing Methodology -->
+    <section class="slide" data-title="Testing Methodology">
+      <div>
+        <div class="slide-kicker">Slide 5 · Methodology</div>
+        <h2>Data-Driven, Isolated, and Safe Testing</h2>
+        <div class="grid-2">
+          <div class="box">
+            <h3>Test Design &amp; Synchronization</h3>
+            <ul>
+              <li>Equivalence partitioning, negative validation, boundary analysis (<code>CAN-16</code>: 30 vs 31 chars), and state-transition rules (<code>REC-06</code>).</li>
+              <li>Zero arbitrary <code>cy.wait()</code> calls; synchronized via <code>cy.intercept()</code> aliases and spinner/DOM checks.</li>
+              <li>Dynamic future dates (<code>dateOffsetDays</code>) and 24-hour API time conversion for interviews.</li>
+            </ul>
+          </div>
+          <div class="box">
+            <h3>Mutation Safety &amp; Cleanup</h3>
+            <ul>
+              <li><code>ALLOW_RECORD_CHANGES=false</code> by default; public demo mutations hard-blocked.</li>
+              <li>Run-tagged synthetic records (<code>QA&lt;runId&gt;</code>) tracked by <code>TemporaryRecruitmentRecords</code>.</li>
+              <li>Audited to <code>.jsonl</code> logs and verified deleted (<code>HTTP 404</code>) in <code>afterEach</code>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>OrangeHRM QA Automation</span><span>5 / 12</span></div>
+    </section>
+
+    <!-- Slide 6: Cypress Automation Architecture -->
+    <section class="slide" data-title="Cypress Architecture">
+      <div>
+        <div class="slide-kicker">Slide 6 · Automation Architecture</div>
+        <h2>Layered Cypress &amp; Page Object Framework</h2>
+        <table>
+          <thead><tr><th>Layer</th><th>Directory</th><th>Key Modules &amp; Responsibilities</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Test Specs</strong></td><td><code>cypress/e2e/</code></td><td><code>authentication.cy.js</code>, <code>candidates.cy.js</code>, <code>vacancies.cy.js</code>, <code>recruitment-workflow.cy.js</code> + 3 baseline specs</td></tr>
+            <tr><td><strong>Page Objects</strong></td><td><code>cypress/pages/</code></td><td><code>LoginPage</code>, <code>DashboardPage</code>, <code>RecruitmentPage</code>, <code>CandidatePage</code>, <code>VacancyPage</code></td></tr>
+            <tr><td><strong>Support &amp; Safety</strong></td><td><code>cypress/support/</code></td><td><code>commands.js</code>, <code>applicationUrl.js</code>, <code>candidatePrerequisites.js</code>, <code>recruitmentRecords.js</code></td></tr>
+            <tr><td><strong>Data &amp; Env Utils</strong></td><td><code>utils/</code></td><td><code>excelReader.js</code>, <code>environment.js</code>, <code>placeholders.js</code>, <code>recruitmentData.js</code>, <code>vacancyData.js</code>, <code>recruitmentWorkflowData.js</code></td></tr>
+            <tr><td><strong>Fixtures &amp; Audit</strong></td><td><code>cypress/fixtures/</code>, <code>cypress/setup/</code></td><td>4 Excel workbooks, PDF/SVG samples, <code>recruitment-offline.cjs</code> (17 checks), safety inventories</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="slide-footer"><span>OrangeHRM QA Automation</span><span>6 / 12</span></div>
+    </section>
+
+    <!-- Slide 7: TestLink Test Management -->
+    <section class="slide" data-title="TestLink Management">
+      <div>
+        <div class="slide-kicker">Slide 7 · Test Management</div>
+        <h2>TestLink Configuration &amp; Traceability</h2>
+        <div class="grid-2">
+          <div class="box">
+            <h3>Student-Managed TestLink Activities</h3>
+            <ul>
+              <li>Student manually installed and configured the local TestLink instance (<code>http://localhost/testlink/login.php</code>).</li>
+              <li>Student created the project structure and personally entered test execution results into TestLink.</li>
+            </ul>
+          </div>
+          <div class="box">
+            <h3>Repository Traceability Artifacts</h3>
+            <ul>
+              <li>Requirement &amp; test-case XML exports stored in <code>documentation/testlink/</code>.</li>
+              <li><code>documentation/test-cases.xlsx</code>: <code>40</code> cases, <code>62</code> detailed steps.</li>
+              <li><code>documentation/traceability-matrix.xlsx</code> &amp; <code>.md</code>: <code>20/20</code> requirements mapped 1:1 to implemented Cypress cases.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="note">Evidence transparency: Repository holds XML specifications and execution summary tables; TestLink UI screenshots remain optional manual attachments outside the code repository.</div>
+      </div>
+      <div class="slide-footer"><span>OrangeHRM QA Automation</span><span>7 / 12</span></div>
+    </section>
+
+    <!-- Slide 8: Functional Test Coverage -->
+    <section class="slide" data-title="Functional Coverage">
+      <div>
+        <div class="slide-kicker">Slide 8 · Coverage Breakdown</div>
+        <h2>Functional Coverage Across Four Modules</h2>
+        <table>
+          <thead><tr><th>Module</th><th>Requirements</th><th>Cases</th><th>High / Med</th><th>Positive / Neg-Guard</th><th>Core Scenarios Covered</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Authentication</strong></td><td><code>REQ-AUTH-01</code>–<code>05</code></td><td>6</td><td>4 / 2</td><td>2 / 4</td><td>Valid login, invalid user/pass, empty fields, <code>HTTP 302</code> guard, logout</td></tr>
+            <tr><td><strong>Candidate Mgmt</strong></td><td><code>REQ-CAN-01</code>–<code>07</code></td><td>16</td><td>4 / 12</td><td>9 / 7</td><td>Add full/min, validations, search/filter, edit, PDF/SVG upload, 30/31 length</td></tr>
+            <tr><td><strong>Vacancy Mgmt</strong></td><td><code>REQ-VAC-01</code>–<code>06</code></td><td>12</td><td>4 / 8</td><td>8 / 4</td><td>Create/defaults, validations, search, edit, active toggle, UI delete</td></tr>
+            <tr><td><strong>Workflow</strong></td><td><code>REQ-REC-01</code>–<code>02</code></td><td>6</td><td>3 / 3</td><td>5 / 1</td><td>Shortlist, schedule interview, reject, pass, fail, transition rules</td></tr>
+            <tr><th>Total</th><th>20 Requirements</th><th>40</th><th>15 / 25</th><th>24 / 16</th><th>100% Excel + TestLink + Traceability reconciled</th></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="slide-footer"><span>OrangeHRM QA Automation</span><span>8 / 12</span></div>
+    </section>
+
+    <!-- Slide 9: Execution Results -->
+    <section class="slide" data-title="Execution Results">
+      <div>
+        <div class="slide-kicker">Slide 9 · Task 07 Verified Results</div>
+        <h2>Regression Results &amp; Verification Metrics</h2>
+        <div class="grid-4">
+          <div class="stat-card"><div class="stat-num">40 / 40</div><div class="stat-label">Functional Cases Passed (100%)</div></div>
+          <div class="stat-card"><div class="stat-num">47 / 47</div><div class="stat-label">Combined E2E Passed (incl. 7 Baseline)</div></div>
+          <div class="stat-card"><div class="stat-num">17 / 17</div><div class="stat-label">Offline Contract &amp; Safety Checks</div></div>
+          <div class="stat-card"><div class="stat-num">52 / 52</div><div class="stat-label">Temp Records Cleaned (0 Leaks)</div></div>
+        </div>
+        <table>
+          <thead><tr><th>Run Group (Dec 15, 2026)</th><th>Browser &amp; Mode</th><th>Mutation Flag</th><th>Result</th></tr></thead>
+          <tbody>
+            <tr><td>Read-Only Baseline (<code>7</code>) + Auth (<code>6</code>)</td><td>Electron 150 (headless)</td><td><code>false</code></td><td><span class="badge">13 / 13 Passed</span></td></tr>
+            <tr><td>Functional Regression (Initial Headed)</td><td>Chrome 158 (headed)</td><td><code>true</code></td><td><span class="badge badge-warn">33 / 34 (VAC-12 overlay)</span></td></tr>
+            <tr><td><strong>Functional Regression (Verified Full)</strong></td><td><strong>Chrome 158 (headless)</strong></td><td><code>true</code></td><td><span class="badge">34 / 34 Passed</span></td></tr>
+            <tr><td>Post-Run Inventories (<code>candidate-safety</code>, <code>vacancy-safety</code>)</td><td>Electron 150 (headless)</td><td><code>false</code></td><td><span class="badge">2 / 2 Clean (ID 1 only)</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="slide-footer"><span>OrangeHRM QA Automation</span><span>9 / 12</span></div>
+    </section>
+
+    <!-- Slide 10: Defects & Limitations -->
+    <section class="slide" data-title="Defects and Limitations">
+      <div>
+        <div class="slide-kicker">Slide 10 · Defects &amp; Limitations</div>
+        <h2>Defect Classification &amp; Known Limitations</h2>
+        <div class="grid-2">
+          <div class="box">
+            <h3>Cataloged Issues (9 Total, 0 Blocking)</h3>
+            <ul>
+              <li><strong>Confirmed App (2, minor):</strong> <code>DEF-02</code> API typo (<code>shedule-interview</code>); <code>DEF-03</code> early-logout <code>401</code> client race (mitigated in <code>DashboardPage</code>).</li>
+              <li><strong>Environment Limitations (2):</strong> <code>DEF-01</code> <code>VAC-12</code> modal overlay stuck on <code>fade-enter-from</code> (opacity <code>0</code>) in Electron 150 and throttled X11 headed Chrome (passes in headless Chrome 158); <code>DEF-06</code> Electron <code>cy.screenshot()</code> timeout.</li>
+              <li><strong>Automation (3, fixed) / Unresolved (1) / Docs (1):</strong> All test-script issues fixed; Dec 9 headless Chrome <code>local-navigation</code> stall (<code>DEF-07</code>) and 5 empty legacy templates (<code>DEF-09</code>).</li>
+            </ul>
+          </div>
+          <div class="box">
+            <h3>Operational Limitations</h3>
+            <ul>
+              <li>Single Administrator session; non-admin RBAC untested.</li>
+              <li>Chromium/Electron on Linux only; Firefox/WebKit untested.</li>
+              <li><code>Offer Job</code> / <code>Hire</code> transitions not automated.</li>
+              <li><code>features/</code> (BDD) and <code>performance/</code> (k6) remain unimplemented.</li>
+              <li>No PNG screenshots in repo (<code>screenshotOnRunFailure: false</code>).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>OrangeHRM QA Automation</span><span>10 / 12</span></div>
+    </section>
+
+    <!-- Slide 11: Quality Evaluation -->
+    <section class="slide" data-title="Quality Evaluation">
+      <div>
+        <div class="slide-kicker">Slide 11 · Quality Evaluation</div>
+        <h2>Software &amp; Automation Quality Assessment</h2>
+        <div class="grid-2">
+          <div class="box">
+            <h3>Application Quality (OrangeHRM 5.9.1)</h3>
+            <ul>
+              <li>Strong functional integrity across authentication, validation, search, document upload, deletion guards, and recruitment stage transitions.</li>
+              <li>Zero confirmed blocking defects across all 40 cases.</li>
+            </ul>
+          </div>
+          <div class="box">
+            <h3>Framework &amp; Security Quality</h3>
+            <ul>
+              <li>Strict URL/demo safeguards prevent accidental external writes.</li>
+              <li>100% temporary data cleanup verified via HTTP 404 read-backs.</li>
+              <li><strong>0</strong> exposed credentials across 54 scanned Task 07 files.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="note"><strong>Metrics Clarity:</strong> <code>100%</code> functional pass rate (<code>40/40</code>) and <code>100%</code> mapped requirement coverage (<code>20/20</code>) confirm coverage of the documented scope, not exhaustive coverage of every OrangeHRM feature or non-functional attribute.</div>
+      </div>
+      <div class="slide-footer"><span>OrangeHRM QA Automation</span><span>11 / 12</span></div>
+    </section>
+
+    <!-- Slide 12: Conclusion -->
+    <section class="slide" data-title="Conclusion">
+      <div>
+        <div class="slide-kicker">Slide 12 · Conclusion</div>
+        <h2>Summary &amp; Submission Readiness</h2>
+        <div class="box" style="margin-bottom:1rem;">
+          <ul>
+            <li><strong>Complete Automation Suite:</strong> 40 functional cases + 7 baseline checks + 17 offline contract/safety checks, all passing (<strong>47/47 E2E</strong>, <strong>17/17 offline</strong>).</li>
+            <li><strong>Clean Database State:</strong> All temporary candidates and vacancies deleted; persistent prerequisites verified intact.</li>
+            <li><strong>Full Documentation Package:</strong> Final report, defect analysis, quality evaluation, traceability matrix, test data management, and evidence index consolidated under <code>documentation/</code>.</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>Recommended Next Steps</h3>
+          <ul>
+            <li>Use <strong>headless Chrome 158</strong> (<code>--browser chrome</code>) for functional regression execution.</li>
+            <li>Attach optional local TestLink / UI screenshots manually if required by course submission.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Thank You · Questions &amp; Review</span><span>12 / 12</span></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll(".slide"));
+      const prevBtn = document.getElementById("prevBtn");
+      const nextBtn = document.getElementById("nextBtn");
+      const counter = document.getElementById("counter");
+      let index = 0;
+
+      function render(nextIndex) {
+        index = Math.max(0, Math.min(slides.length - 1, nextIndex));
+        slides.forEach((slide, i) => slide.classList.toggle("active", i === index));
+        counter.textContent = `${index + 1} / ${slides.length}`;
+        prevBtn.disabled = index === 0;
+        nextBtn.disabled = index === slides.length - 1;
+      }
+
+      prevBtn.addEventListener("click", () => render(index - 1));
+      nextBtn.addEventListener("click", () => render(index + 1));
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "ArrowRight" || event.key === " ") {
+          event.preventDefault();
+          render(index + 1);
+        } else if (event.key === "ArrowLeft") {
+          event.preventDefault();
+          render(index - 1);
+        } else if (event.key === "Home") {
+          render(0);
+        } else if (event.key === "End") {
+          render(slides.length - 1);
+        }
+      });
+
+      render(0);
+    })();
+  </script>
+</body>
+</html>
