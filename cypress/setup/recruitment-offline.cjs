@@ -6,6 +6,7 @@ const { readExcel } = require("../../utils/excelReader");
 const { buildCandidateCase, findExact, isTemporaryName, prerequisites, temporaryName } =
   require("../../utils/recruitmentData");
 const { resolveEnvironment, requireRecordChanges } = require("../../utils/environment");
+const { buildVacancyCase, indexVacancyCases, vacancySetupValues } = require("../../utils/vacancyData");
 
 const runId = "019abcdef0123456";
 const otherRunId = "ffffffffffffffff";
@@ -220,5 +221,112 @@ describe("Task 04A offline checks", () => {
     }), /temporary candidate/);
     await records.recordCandidateCreation({ request: submitted, response: persisted }, missingLast);
     assert.equal(calls[1].values.id, 25);
+  });
+});
+
+describe("Task 05 vacancy checks", () => {
+  const vacancyRows = readExcel("cypress/fixtures/vacancies.xlsx");
+  const known = {
+    jobTitle: { id: 3, title: prerequisites.jobTitle },
+    manager: { empNumber: 4, ...prerequisites.employee },
+    vacancy: prerequisites.vacancy
+  };
+
+  it("rejects missing, duplicated and unexpected vacancy cases and reconciles the requirement mappings", () => {
+    const ids = [...indexVacancyCases(vacancyRows).keys()];
+    const cases = readExcel("documentation/test-cases.xlsx").filter((row) => row["Case ID"].startsWith("VAC-"));
+    const matrix = XLSX.readFile("documentation/traceability-matrix.xlsx");
+    const traces = XLSX.utils.sheet_to_json(matrix.Sheets.Traceability)
+      .filter((row) => row["Case ID"].startsWith("VAC-"));
+    const xml = fs.readFileSync("documentation/testlink/test-cases/vacancies.xml", "utf8");
+    const definitions = [...xml.matchAll(/<testcase name="(VAC-\d+) - [^"]+">([\s\S]+?)<\/testcase>/g)];
+    assert.deepEqual(cases.map((row) => row["Case ID"]), ids);
+    assert.deepEqual(traces.map((row) => row["Case ID"]), ids);
+    assert.deepEqual(definitions.map(([, id]) => id), ids);
+    definitions.forEach(([, , definition], index) => {
+      const requirement = cases[index]["Requirement ID"];
+      assert.equal(traces[index]["Requirement ID"], requirement);
+      assert.ok(definition.includes(`<doc_id>${requirement}</doc_id>`));
+    });
+    assert.throws(() => indexVacancyCases(vacancyRows.slice(1)), /missing VAC-01/);
+    assert.throws(() => indexVacancyCases([...vacancyRows, vacancyRows[0]]), /duplicate/);
+    assert.throws(() => indexVacancyCases([{ ...vacancyRows[0], caseId: "VAC-13" }]), /unexpected/);
+  });
+
+  it("preserves workbook blanks, invalid count and search target without exposing credential placeholders", () => {
+    const cases = indexVacancyCases(vacancyRows);
+    const build = (id, run = runId) => buildVacancyCase(cases.get(id), known, run);
+    for (const [id, field] of [
+      ["VAC-02", "positions"], ["VAC-02", "description"], ["VAC-02", "active"],
+      ["VAC-03", "vacancyName"], ["VAC-04", "jobTitle"], ["VAC-05", "hiringManager"]
+    ]) {
+      assert.equal(build(id)[field], "");
+    }
+    assert.equal(build("VAC-06").positions, "abc");
+    assert.equal(buildVacancyCase(cases.get("VAC-07"), known).vacancyName, known.vacancy.name);
+    assert.notEqual(build("VAC-01").vacancyName, build("VAC-01", otherRunId).vacancyName);
+    assert.ok(build("VAC-01").vacancyName.length <= 50);
+    assert.equal(build("VAC-10").active, true);
+    assert.equal(build("VAC-11").active, false);
+    assert.equal(vacancySetupValues(build("VAC-10"), known, { status: false }).isPublished, false);
+    assert.throws(() =>
+      buildVacancyCase({ ...cases.get("VAC-01"), jobTitle: "${ADMIN_PASSWORD}" }, known, runId), /ADMIN_PASSWORD/);
+  });
+
+  it("audits one matching UI save and blocks unregistered, changed or dependent vacancies from UI deletion", async () => {
+    const vacancy = { name: temporaryName("QA vacancy", runId, 50), id: 26 };
+    let current = { ...vacancy };
+    let dependencies = [{ id: 45 }];
+    const { TemporaryRecruitmentRecords, calls } = await mockCypress(({ url, qs }) => {
+      if (url.endsWith("candidates")) {
+        assert.equal(qs.vacancyId, vacancy.id);
+        return ok(dependencies);
+      }
+      return current ? ok(current) : { status: 404 };
+    });
+    const records = new TemporaryRecruitmentRecords();
+    const request = { url: api + "recruitment/vacancies", method: "POST", body: { name: vacancy.name } };
+    const response = { statusCode: 200, body: { data: vacancy } };
+    const deny = () => assert.fail("Unexpected UI deletion");
+    assert.throws(() => records.deleteVacancy(vacancy.id, deny), /registered/);
+    assert.throws(() => records.recordVacancyCreation(
+      { request: { ...request, url: request.url.replace("localhost", "example.com") }, response }, vacancy.name
+    ), /successful local create/);
+    await records.recordVacancyCreation({ request, response }, vacancy.name);
+    await records.recordVacancyCreation({ request, response }, vacancy.name);
+    assert.equal(calls.filter(({ task }) => task === "recordRecruitmentCreation").length, 1);
+    await assert.rejects(records.deleteVacancy(vacancy.id, deny), /still has candidates/);
+    dependencies = [];
+    current.name = "Different vacancy";
+    await assert.rejects(records.deleteVacancy(vacancy.id, deny), /no longer matches/);
+    current.name = vacancy.name;
+    await assert.rejects(records.deleteVacancy(vacancy.id, () => [27]), /did not confirm/);
+    await records.deleteVacancy(vacancy.id, (record) => {
+      assert.equal(record.id, vacancy.id);
+      current = null;
+      return [vacancy.id];
+    });
+    await records.cleanup();
+    assert.equal(calls.filter(({ task }) => task === "recordRecruitmentDeletion").length, 1);
+  });
+
+  it("requires proof of ownership to register a vacancy unexpectedly saved without a name", async () => {
+    const { TemporaryRecruitmentRecords, calls } = await mockCypress(() => assert.fail("Unexpected request"));
+    const registry = new TemporaryRecruitmentRecords();
+    const interception = {
+      request: { method: "POST", url: api + "recruitment/vacancies",
+        body: { name: "", jobTitleId: 3, employeeId: 4 } },
+      response: { statusCode: 200, body: { data: { id: 27, name: "", jobTitle: { id: 3 }, hiringManager: { id: 4 } } } }
+    };
+    const proof = { existingIds: [], jobTitleId: 3, employeeId: 4 };
+    assert.throws(() => registry.recordVacancyCreation(interception, ""), /successful local create/);
+    assert.throws(() => registry.recordVacancyCreation(
+      interception, "", { ...proof, existingIds: [27] }
+    ), /successful local create/);
+    assert.throws(() => registry.recordVacancyCreation(
+      interception, "", { ...proof, employeeId: 5 }
+    ), /successful local create/);
+    await registry.recordVacancyCreation(interception, "", proof);
+    assert.deepEqual(calls.map(({ values }) => values.id), [27]);
   });
 });

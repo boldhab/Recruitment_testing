@@ -73,3 +73,49 @@ All ten offline checks passed. [Offline Mochawesome report](../reports/runs/task
 The combined regression passed **29/29** across two consecutive Cypress invocations. The candidate run used the approved local mutation configuration. The separate baseline invocation disabled mutations and passed all seven baseline tests and all six authentication tests. The Chrome 158 navigation probe was stopped after 75 seconds without a completed result. The cause is unconfirmed. TestLink returned HTTP 200 after the Electron runs. [Combined Mochawesome report](../reports/runs/task04b-combined-20261209/index.html) · [Baseline and authentication report](../reports/runs/2026-12-09T07-25-11-473Z-d53febc0/index.html) · [Chrome probe log](../reports/runs/task04b-combined-20261209/chrome-navigation.log)
 
 The initial and final inventories matched exactly for job title ID `1`, employee number `2` (employee ID `QAT04A01`), active vacancy ID `1`, and known candidate ID `1`. The known candidate was the only candidate in both inventories. All temporary candidates were removed. The [traceability workbook](traceability-matrix.xlsx) records the 16 case results and implementation references. The table above is ready for manual TestLink entry. [Initial inventory](../reports/runs/2026-12-09T07-16-47-712Z-dec00275/candidate-inventory.json) · [Final inventory](../reports/runs/2026-12-09T07-26-14-137Z-9e7b0057/candidate-inventory.json) · [Cleanup reconciliation](../reports/runs/task04b-combined-20261209/cleanup-reconciliation.json)
+
+## Vacancy Management functional test results
+
+**Execution date** December 9, 2026
+
+**Environment** OrangeHRM Starter 5.9.1 at `http://localhost/orangehrm`, Cypress 16.5.0, Electron 150 and headed Chrome 158.
+
+The suite registers 12 independent cases. It reads the vacancy fixture through the Node-side `readExcel` task, validates the case IDs and outcome codes, resolves the three synthetic prerequisite placeholders, and preserves empty and invalid cells. VAC-08 through VAC-12 each create their own starting vacancy. All edits keep the generated name stable. VAC-02 checks the installed defaults with the optional fields untouched, including publication enabled. Other temporary vacancies are unpublished. [Vacancy spec](../cypress/e2e/vacancies.cy.js) · [Excel fixture](../cypress/fixtures/vacancies.xlsx) · [Data management](test-data-management.md#running-the-task-05-vacancy-suite)
+
+The disposable safety run confirmed vacancy ID `2` was created, had no linked candidates, was deleted and returned HTTP 404 before the functional suite started. The initial functional run passed five cases and failed seven assertions. Six failures came from the extra space in the application's display of a manager with an empty middle name. VAC-12 failed to find the confirmation button because the test scoped it to the wrong dialog element. The corrected checks normalize display whitespace, verify the exact manager ID and target OrangeHRM's confirmation footer. Teardown removed all seven temporary vacancies from the initial run. [Disposable proof](../reports/runs/2026-12-09T08-08-16-688Z-0f1d13ff/index.html) · [Initial vacancy report](../reports/runs/2026-12-09T08-09-52-544Z-ec0c5954/index.html)
+
+The second Electron run passed VAC-01 through VAC-11. In VAC-12, the dialog existed in the DOM, but the overlay stayed at zero opacity with the fade-entry class through the visibility timeout. Headed Electron and an Electron run with the Cypress runner UI hidden reproduced the issue. The headed Chrome probe rendered the dialog and deleted its disposable vacancy. It exposed a separate assertion issue when the test tried to find the removed cell before checking for its absence. The final assertion checks directly that the exact cell is absent. [Electron run](../reports/runs/2026-12-09T08-14-08-720Z-afcaecc9/index.html) · [Overlay diagnostic](../reports/runs/2026-12-09T08-19-13-671Z-c675add3/index.html) · [Chrome probe](../reports/runs/2026-12-09T08-20-04-553Z-5e7324ea/index.html)
+
+### Results for manual TestLink entry
+
+| Case | Requirement | Result | Expected behavior | Actual observation |
+| --- | --- | --- | --- | --- |
+| VAC-01 | REQ-VAC-01 | Passed | Save and reopen a valid vacancy | Exact search and reopening returned the generated name, job title, hiring manager, two positions, Excel description and active setting. |
+| VAC-02 | REQ-VAC-01 | Passed | Save with mandatory fields and supported defaults | Name, job title and hiring manager persisted. Description and position count were empty. Active and publication both defaulted to on. |
+| VAC-03 | REQ-VAC-02 | Passed | Require a vacancy name | Vacancy Name showed Required. No create request occurred and the IDs matching a blank name were unchanged. |
+| VAC-04 | REQ-VAC-02 | Passed | Require a job title | Job Title showed Required. No create request or matching vacancy. |
+| VAC-05 | REQ-VAC-02 | Passed | Require a hiring manager | Hiring Manager showed Required. No create request or matching vacancy. |
+| VAC-06 | REQ-VAC-02 | Passed | Prevent or reject a nonnumeric count | The field accepted the Excel text `abc` and displayed Should be a numeric value on submission. There was no create request or persisted match. The documented outcome held. |
+| VAC-07 | REQ-VAC-03 | Passed | Find the known vacancy by the documented search | The Vacancy filter returned exactly the persistent prerequisite ID and the matching row displayed. |
+| VAC-08 | REQ-VAC-04 | Passed | Save and display a new description | The independent vacancy accepted and displayed the Excel description. Its saved API data matched. |
+| VAC-09 | REQ-VAC-04 | Passed | Persist the new description after reopening | A separate vacancy retained the new description after navigating away, searching and reopening. |
+| VAC-10 | REQ-VAC-05 | Passed | Switch an inactive vacancy to active | The independent vacancy began inactive. Its Active setting and stored status were true after saving and reopening. |
+| VAC-11 | REQ-VAC-05 | Passed | Switch an active vacancy to inactive | The independent vacancy began active. Its Active setting was off after saving and reopening, and the Vacancy filter labeled it Closed. |
+| VAC-12 | REQ-VAC-06 | Passed | Confirm deletion and verify the vacancy is absent | The dialog confirmed Delete for the exact test-owned vacancy. It had zero linked candidates. ID `27` returned HTTP 404 and disappeared from the search results. |
+
+The final vacancy-only run passed **12/12** in headed Chrome 158. The [traceability workbook](traceability-matrix.xlsx) records the 12 implementation references and verified statuses. The requirement mappings and prior results were preserved. No Vacancy Management product defect was confirmed. The Electron confirmation issue limits full-suite verification in that browser. [Final vacancy report](../reports/runs/2026-12-09T08-21-57-545Z-7143b854/index.html) · [VAC-06 evidence](../reports/runs/2026-12-09T08-21-57-545Z-7143b854/VAC-06.json) · [VAC-12 evidence](../reports/runs/2026-12-09T08-21-57-545Z-7143b854/VAC-12.json)
+
+The combined regression passed **41/41**. Headed Chrome 158 passed all 16 Candidate and 12 Vacancy tests with the approved local mutation setting. Headless Electron 150 passed all seven baseline and six authentication tests with record changes disabled. The merged Mochawesome report includes each test once. All **14 offline checks** passed, including the original ten recruitment checks and four vacancy checks. [Combined report](../reports/runs/task05-combined-20261209/index.html) · [Candidate and Vacancy report](../reports/runs/2026-12-09T08-24-19-439Z-8463f8f6/index.html) · [Baseline and Authentication report](../reports/runs/2026-12-09T08-19-22-497Z-a017e50c/index.html) · [Offline report](../reports/runs/task05-offline-verified-20261209/index.html)
+
+| Execution | Temporary vacancy IDs created and deleted |
+| --- | --- |
+| Disposable cleanup proof | 2 |
+| Initial vacancy run | 3–9 |
+| Electron rerun | 10–16 |
+| Dialog diagnostics | 17–20 |
+| Final vacancy-only run | 21–27 |
+| Candidate and Vacancy regression | 28–34 |
+
+The audit reconciled all 33 temporary vacancy IDs and the six regression candidate IDs `16–21` with verified deletions. The final read-only inventory matched the initial snapshot exactly. It contained job title `1` (QA Task04A Recruitment Specialist), employee `2` (QA Task04A Manager, employee ID `QAT04A01`), active unpublished vacancy `1` (QA Full Vacancy Task04A), and candidate `1` (QA Task04A Known), still linked to that vacancy. No temporary records remained. The regression's VAC-12 deleted vacancy `34` through the UI. [Initial inventory](../reports/runs/2026-12-09T08-08-16-688Z-0f1d13ff/vacancy-inventory.json) · [Final inventory](../reports/runs/2026-12-09T08-28-43-290Z-104ec444/vacancy-inventory.json) · [Cleanup reconciliation](../reports/runs/task05-combined-20261209/cleanup-reconciliation.json) · [Regression deletion evidence](../reports/runs/2026-12-09T08-24-19-439Z-8463f8f6/VAC-12.json)
+
+TestLink returned HTTP 200 before and after verification. The credential audit found no leaks in the 81 scanned report and log files. JavaScript syntax and Git whitespace checks passed. The case table is ready for the user's manual TestLink entry.

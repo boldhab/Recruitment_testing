@@ -92,3 +92,23 @@ npm exec -- cypress run --browser electron --env ALLOW_RECORD_CHANGES=false --co
 ```
 
 The final safety run inventories persistent records and candidate IDs with the disposable step skipped. Compare its inventory with the initial safety report and reconcile the creation and deletion audits. The [Task 04B results](test-summary-report.md#candidate-management-functional-test-results) record the browser, case results and evidence.
+
+## Running the Task 05 vacancy suite
+
+The [vacancy fixture](../cypress/fixtures/vacancies.xlsx) supplies 12 case IDs, names, job titles, managers, position counts, descriptions, active settings and expected outcome codes. The suite loads it through the existing Node-side `readExcel` task and rejects missing, duplicate or unexpected case IDs. The resolver receives only the three supported prerequisite values. Empty cells and the VAC-06 input `abc` are preserved. VAC-07 searches for the exact persistent vacancy. Each case that needs a temporary vacancy name receives a fresh run suffix.
+
+VAC-01 and VAC-02 create vacancies through the form. VAC-02 leaves the optional fields and switches untouched to verify the installed defaults, including the enabled publication switch. Other temporary vacancies are unpublished. VAC-08 and VAC-09 each start with a blank description and apply their own Excel description. VAC-10 starts inactive and VAC-11 starts active. Their Excel flags specify the final state. The list displays inactive vacancies as **Closed**.
+
+Each case owns a fresh cleanup registry. UI creation is registered from its successful response before verifying persisted details. Teardown also processes captured create responses after a test assertion fails. The documented edits keep the generated name stable. The test checks the ID and name on updates, and an unexpected identity change causes cleanup to refuse deletion. VAC-12 uses the row's Delete action and confirmation dialog. Both that action and API teardown check the registered ID, exact name and absence of linked candidates. The UI deletion intercept rejects any request containing an ID other than the registered one. Both paths verify absence by ID and write a deletion audit. Compare the creation and deletion audits against the final inventory to identify any records that need investigation.
+
+Run the disposable vacancy proof first against the approved local target. Use headed Chrome for the vacancy UI workflow. In Electron, the VAC-12 confirmation overlay stayed transparent through the visibility timeout. For the combined regression, run the mutation-enabled Candidate and Vacancy specs in one invocation and the read-only baseline and authentication specs in another. The last invocation inventories the persistent records and all vacancy and candidate IDs with mutations disabled. If the launching terminal defines `ELECTRON_RUN_AS_NODE`, unset it for Cypress.
+
+```bash
+npm exec -- cypress run --browser electron --env ALLOW_RECORD_CHANGES=true --config specPattern=cypress/setup/vacancy-safety.cy.js
+npm exec -- cypress run --browser chrome --headed --env ALLOW_RECORD_CHANGES=true --spec cypress/e2e/vacancies.cy.js
+npm exec -- cypress run --browser chrome --headed --env ALLOW_RECORD_CHANGES=true --spec cypress/e2e/candidates.cy.js,cypress/e2e/vacancies.cy.js
+npm exec -- cypress run --browser electron --env ALLOW_RECORD_CHANGES=false --spec cypress/e2e/excel-reader.cy.js,cypress/e2e/smoke.cy.js,cypress/e2e/local-navigation.cy.js,cypress/e2e/authentication.cy.js
+npm exec -- cypress run --browser electron --env ALLOW_RECORD_CHANGES=false --config specPattern=cypress/setup/vacancy-safety.cy.js
+```
+
+The run directory contains the Mochawesome report, `recruitment-records.jsonl`, `recruitment-deletions.jsonl` and the case evidence where applicable. VAC-03 through VAC-06 capture the validation text, mutation request count and exact search matches before and after submitting. VAC-12 records the deletion and absence checks. The safety spec saves `vacancy-inventory.json` for comparison before and after execution.

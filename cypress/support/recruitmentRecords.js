@@ -149,40 +149,85 @@ export class TemporaryRecruitmentRecords {
     });
   }
 
+  recordVacancyCreation({ request: sent, response }, name, missingNameProof) {
+    const created = response?.body?.data;
+    const ownsMissingName = name === "" && missingNameProof &&
+      Object.hasOwn(sent.body ?? {}, "name") && Object.hasOwn(created ?? {}, "name") &&
+      !missingNameProof.existingIds.includes(created?.id) &&
+      sent.body?.jobTitleId === missingNameProof.jobTitleId &&
+      sent.body?.employeeId === missingNameProof.employeeId &&
+      created?.jobTitle?.id === missingNameProof.jobTitleId &&
+      created?.hiringManager?.id === missingNameProof.employeeId;
+    if ((!isTemporaryName(name) && !ownsMissingName) || sent.method !== "POST" ||
+        sent.url !== localApiUrl(routes.vacancy) || (sent.body?.name ?? "") !== name ||
+        !response || !created || response.statusCode < 200 || response.statusCode >= 300 ||
+        (created.name ?? "") !== name) {
+      throw new Error("Expected a successful local create response for this temporary vacancy.");
+    }
+    const registered = this.#records.find((entry) => entry.kind === "vacancy" && entry.id === created.id);
+    if (registered) {
+      if (registered.identity.name !== created.name) {
+        throw new Error(`Vacancy ID ${created.id} is already registered under a different name.`);
+      }
+      return cy.wrap(created, { log: false });
+    }
+    return recordCreation("vacancy", created, "temporary", (id) => {
+      this.#records.push({ kind: "vacancy", id, identity: { name: created.name } });
+    });
+  }
+
+  deleteVacancy(id, remove) {
+    const entry = this.#records.find((record) => record.kind === "vacancy" && record.id === id);
+    if (!entry) {
+      throw new Error("Vacancy deletion requires an ID registered by this test.");
+    }
+    return this.#checkDeletion(entry).then((record) => {
+      if (!record) throw new Error(`Test-owned vacancy ID ${id} is already absent.`);
+      return remove(record);
+    }).then((data) => this.#confirmDeletion(entry, data));
+  }
+
+  #checkDeletion({ kind, id, identity }) {
+    return cy.requireRecordChanges({ checkPage: true })
+      .then(() => getRecruitmentRecord(kind, id))
+      .then((record) => {
+        if (record === null) return null;
+        if (record.id !== id || !findExact([record], identity)) {
+          throw new Error(`Cleanup stopped because ${kind} ID ${id} no longer matches its recorded identity.`);
+        }
+        if (kind !== "vacancy") return record;
+        return listRecruitmentRecords("candidate", { vacancyId: id }).then((candidates) => {
+          if (candidates.length) {
+            throw new Error(`Cleanup stopped because vacancy ID ${id} still has candidates.`);
+          }
+          return record;
+        });
+      });
+  }
+
+  #confirmDeletion({ kind, id }, data) {
+    if (!Array.isArray(data) || data.length !== 1 || String(data[0]) !== String(id)) {
+      throw new Error(`OrangeHRM did not confirm deletion of ${kind} ID ${id}.`);
+    }
+    return getRecruitmentRecord(kind, id).then((remaining) => {
+      if (remaining !== null) {
+        throw new Error(`Deleted ${kind} ID ${id} is still accessible.`);
+      }
+      return cy.task("recordRecruitmentDeletion", { kind, id }, { log: false });
+    });
+  }
+
   cleanup() {
     // Candidates can depend on vacancies. Remove candidates first.
     const records = [...this.#records].sort((a, b) => a.kind.localeCompare(b.kind));
 
     return cy.wrap(records, { log: false }).each((entry) => {
-      const { kind, id, identity } = entry;
-      return cy.requireRecordChanges({ checkPage: true })
-        .then(() => getRecruitmentRecord(kind, id))
+      const { kind, id } = entry;
+      return this.#checkDeletion(entry)
         .then((record) => {
-          if (record === null) {
-            return;
-          }
-          if (!findExact([record], identity)) {
-            throw new Error(`Cleanup stopped because ${kind} ID ${id} no longer matches its recorded identity.`);
-          }
-          const checkDependencies = kind === "vacancy"
-            ? listRecruitmentRecords("candidate", { vacancyId: id })
-            : cy.wrap([], { log: false });
-          return checkDependencies.then((candidates) => {
-            if (candidates.length) {
-              throw new Error(`Cleanup stopped because vacancy ID ${id} still has candidates.`);
-            }
-            return request(kind, { method: "DELETE", body: { ids: [id] } }).then(({ data }) => {
-              if (!Array.isArray(data) || data.length !== 1 || String(data[0]) !== String(id)) {
-                throw new Error(`OrangeHRM did not confirm deletion of ${kind} ID ${id}.`);
-              }
-              return getRecruitmentRecord(kind, id).then((remaining) => {
-                if (remaining !== null) {
-                  throw new Error(`Deleted ${kind} ID ${id} is still accessible.`);
-                }
-                return cy.task("recordRecruitmentDeletion", { kind, id }, { log: false });
-              });
-            });
-          });
+          if (!record) return;
+          return request(kind, { method: "DELETE", body: { ids: [id] } })
+            .then(({ data }) => this.#confirmDeletion(entry, data));
         })
         .then(() => {
           this.#records = this.#records.filter((record) => record !== entry);
